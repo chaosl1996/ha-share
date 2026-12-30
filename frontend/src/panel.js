@@ -25,10 +25,15 @@ const EVENT_TEXT = {
   call_ok: "控制成功", call_fail: "控制失败", blocked: "被拦截",
 };
 
-const LAYOUT_LABEL = { grid: "分区网格", cards: "单列大卡", compact: "紧凑模式" };
-const SIZE_LABEL = { s: "小卡片", m: "中卡片", l: "大卡片" };
-const STYLE_LABEL = { solid: "实心", outline: "描边", glass: "毛玻璃" };
-const COLUMN_LABEL = { auto: "自适应列数", "1": "每行 1 列", "2": "每行 2 列" };
+/* 访客页没有状态可言的域：不显示状态标签，也不显示属性 */
+const STATELESS_DOMAINS = new Set(["button", "input_button", "scene", "event"]);
+/* 只有这些域访客页才会渲染控制按钮（与 share.html 的 RENDERERS 保持一致） */
+const CONTROLLABLE_DOMAINS = new Set([
+  "light", "switch", "input_boolean", "siren", "water_heater", "fan", "humidifier",
+  "lock", "cover", "valve", "climate", "media_player", "vacuum", "button",
+  "input_button", "scene", "script", "automation", "input_number", "number",
+  "input_select", "select", "input_text", "text", "alarm_control_panel",
+]);
 const CARD_EMOJI = ["💡", "🔌", "🔒", "🪟", "🌡️", "🔊", "🌀", "📟", "🚪", "🛏️", "🚿", "🤖", "⛅", "📷"];
 
 /** 把 #rrggbb 转成 rgba()，用于生成强调色的弱化底色 */
@@ -222,7 +227,7 @@ class HaSharePanel extends LitElement {
       hasPassword: false, newPassword: "", clearPassword: false,
       ui: { theme: "light", layout: "grid", show_ids: true, card_size: "m", card_radius: 20,
         card_style: "solid", page_bg: "", card_bg: "", text_color: "", accent: "",
-        columns: "auto", title: "", footer: "" },
+        columns: "auto", columns_desktop: "auto", title: "", footer: "" },
     };
   }
 
@@ -263,6 +268,7 @@ class HaSharePanel extends LitElement {
         text_color: (share.ui && share.ui.text_color) || "",
         accent: (share.ui && share.ui.accent) || "",
         columns: (share.ui && share.ui.columns) || "auto",
+        columns_desktop: (share.ui && share.ui.columns_desktop) || "auto",
         title: (share.ui && share.ui.title) || "",
         footer: (share.ui && share.ui.footer) || "",
       },
@@ -786,7 +792,6 @@ class HaSharePanel extends LitElement {
     }
 
     /* ---------- 可视化设计器：左预览 + 右属性面板 ---------- */
-    .dzn-sum { display: flex; flex-wrap: wrap; gap: 6px; }
     .dzn { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 16px; align-items: start; }
     .dzn-preview { background: var(--hs-bg); border: 1px solid var(--hs-line);
       border-radius: var(--hs-radius); padding: 12px; }
@@ -808,6 +813,8 @@ class HaSharePanel extends LitElement {
     .pv-sec-head span { font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--pv-muted); }
     .pv-sec-head b { font-size: 11px; font-weight: 600; color: var(--pv-muted); opacity: .7; }
     .pv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    /* 宽屏预览模拟桌面：自适应时 3 列 */
+    .pv.wide.pv-cols-auto .pv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pv-card { position: relative; background: var(--pv-card, #fff); border: 1px solid var(--pv-line);
       border-radius: var(--pv-radius, 20px); padding: var(--pv-pad, 15px 17px); cursor: pointer;
       transition: box-shadow .15s, outline-color .15s; }
@@ -846,9 +853,11 @@ class HaSharePanel extends LitElement {
       padding: 6px 2px; border-radius: 9px; background: var(--pv-chip); color: var(--pv-muted);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pv-btn.act { background: var(--pv-accent); color: #fff; }
-    .pv-btn.ok { background: rgba(18, 148, 107, .15); color: #12946b; }
-    .pv-btn.warn { background: rgba(240, 160, 20, .17); color: #b8790d; }
-    .pv-btn.current { box-shadow: inset 0 0 0 1.5px currentColor; }
+    .pv-btn.ok { background: var(--pv-ok-weak); color: var(--pv-ok);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
+    .pv-btn.warn { background: var(--pv-warn-weak); color: var(--pv-warn);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
+    .pv-btn.current { font-weight: 700; }
     .pv-foot { margin-top: 16px; text-align: center; font-size: 11px;
       color: var(--pv-muted); line-height: 1.6; }
     .pv-grip { position: absolute; top: -9px; right: -9px; width: 24px; height: 24px;
@@ -880,7 +889,6 @@ class HaSharePanel extends LitElement {
     .pv.pv-cols-2 .pv-icon { width: 36px; height: 36px; border-radius: 11px; font-size: 17px; }
     .pv.pv-cols-2 .pv-name { font-size: 14px; }
     .pv.pv-cols-2 .pv-sub, .pv.pv-cols-2 .pv-attrs { display: none; }
-    .pv.pv-cols-2 .pv-card:has(.pv-ctl) { grid-column: auto; }
     /* 两列时卡片很窄：图标与状态一行，名称独占一行，避免名称被截断 */
     .pv.pv-cols-2 .pv-card-head { flex-wrap: wrap; row-gap: 6px; }
     .pv.pv-cols-2 .pv-icon { order: 1; }
@@ -1218,19 +1226,6 @@ class HaSharePanel extends LitElement {
           @input=${(e) => { d.poll = e.target.value; }} />
       </div>
 
-      <div class="card">
-        <label class="f" style="margin-top:0">访客页面外观（在顶部「UI 编辑」里调整）</label>
-        <div class="dzn-sum">
-          <span class="st st-gray">${d.ui.theme === "dark" ? "深色" : "浅色"}</span>
-          <span class="st st-gray">${LAYOUT_LABEL[d.ui.layout || "grid"] || "分区网格"}</span>
-          <span class="st st-gray">${COLUMN_LABEL[d.ui.columns || "auto"]}</span>
-          <span class="st st-gray">${SIZE_LABEL[d.ui.card_size || "m"]}</span>
-          <span class="st st-gray">${STYLE_LABEL[d.ui.card_style || "solid"]}</span>
-          <span class="st st-gray">圆角 ${d.ui.card_radius != null ? d.ui.card_radius : 20}px</span>
-        </div>
-        <div class="hint">UI 编辑里可以边看预览边改：点击卡片调名称 / 图标 / 分区 / 宽度 / 权限，拖动调整顺序，右侧统一设置主题、列数、尺寸与配色。</div>
-      </div>
-
       <div class="row save-bar">
         <button class="btn" @click=${() => { this._draft = null; this._view = "list"; }}>取消</button>
         <button class="btn primary" ?disabled=${this._busy} @click=${() => this._saveShare()}>
@@ -1318,13 +1313,19 @@ class HaSharePanel extends LitElement {
       `--pv-accent:${t.accent}`, `--pv-accent-weak:${withAlpha(t.accent, .15)}`,
       `--pv-radius:${radius}px`, `--pv-pad:${pad}`, `--pv-icon:${iconBox}px`,
       `--pv-name:${nameSize}`,
+      `--pv-ok:${t.dark ? "#3ddc9a" : "#12946b"}`,
+      `--pv-ok-weak:${t.dark ? "rgba(61,220,154,.16)" : "rgba(18,148,107,.13)"}`,
+      `--pv-warn:${t.dark ? "#ffc46b" : "#b8790d"}`,
+      `--pv-warn-weak:${t.dark ? "rgba(255,196,107,.16)" : "rgba(240,160,20,.16)"}`,
     ].join(";");
     const groups = this._draftGroups();
     const showTitles = groups.length > 1 || !!(groups[0] && groups[0].title);
+    // 手机预览用「手机列数」，宽屏预览用「桌面列数」
+    const cols = this._pvWide ? (ui.columns_desktop || "auto") : (ui.columns || "auto");
     const cls = [
       "pv", `pv-style-${ui.card_style || "solid"}`, `pv-layout-${ui.layout || "grid"}`,
-      this._pvWide ? "" : "narrow",
-      `pv-cols-${ui.columns || "auto"}`,
+      this._pvWide ? "wide" : "narrow",
+      `pv-cols-${cols}`,
       ui.show_ids === false ? "hide-ids" : "",
     ].filter(Boolean).join(" ");
     return html`
@@ -1346,13 +1347,16 @@ class HaSharePanel extends LitElement {
 
   _renderPvCard(e, i) {
     const st = this.hass && this.hass.states && this.hass.states[e.entity_id];
+    const domain = domainOf(e.entity_id);
+    const stateless = STATELESS_DOMAINS.has(domain);
     const available = !st || st.state !== "unavailable";
     const stateText = !st ? "—" : (st.state === "unavailable" ? "不可用" : esc(st.state));
     const chipCls = !available ? "bad"
       : (["on", "open", "playing", "home", "unlocked"].includes(stateText) ? "on" : "");
     const span = Number(e.span) || 1;
     const spanCls = span >= 3 ? " spfull" : span === 2 ? " sp2" : "";
-    const attrs = this._pvAttrs(e);
+    const attrs = stateless ? [] : this._pvAttrs(e);
+    const canControl = e.mode === "control" && CONTROLLABLE_DOMAINS.has(domain);
     const limitText = e.limitMode === "unlimited" ? ""
       : (e.remaining != null ? `剩 ${e.remaining} 次`
         : (e.limitMode === "once" ? "1 次" : `${e.limit || "?"} 次`));
@@ -1366,11 +1370,11 @@ class HaSharePanel extends LitElement {
             <div class="pv-sub">${e.entity_id}</div>
           </div>
           <div class="pv-right">
-            <span class="pv-chip ${chipCls}">${stateText}</span>
-            ${limitText ? html`<span class="pv-badge">${limitText}</span>` : ""}
+            ${stateless ? "" : html`<span class="pv-chip ${chipCls}">${stateText}</span>`}
+            ${limitText && canControl ? html`<span class="pv-badge">${limitText}</span>` : ""}
           </div>
         </div>
-        ${e.mode === "control" ? this._pvControls(e) : ""}
+        ${canControl ? this._pvControls(e) : ""}
         ${attrs.length ? html`
           <div class="pv-attrs">${attrs.map(([k, v]) => html`<span class="pv-attr">${k} <b>${v}</b></span>`)}</div>` : ""}
         <span class="pv-grip" title="拖动排序" @pointerdown=${(ev) => this._dragStart(ev, i)}>⠿</span>
@@ -1494,11 +1498,15 @@ class HaSharePanel extends LitElement {
         [["grid", "分区网格"], ["cards", "单列大卡"], ["compact", "紧凑"]],
         (v) => { ui.layout = v; this.requestUpdate(); })}
 
-      <label class="f">每行列数</label>
+      <label class="f">手机列数（≤759px 宽）</label>
       ${this._seg(ui.columns || "auto", [["auto", "自适应"], ["1", "1 列"], ["2", "2 列"]],
         (v) => { ui.columns = v; this.requestUpdate(); })}
+
+      <label class="f">桌面列数（≥760px 宽）</label>
+      ${this._seg(ui.columns_desktop || "auto", [["auto", "自适应"], ["2", "2 列"], ["3", "3 列"], ["4", "4 列"]],
+        (v) => { ui.columns_desktop = v; this.requestUpdate(); })}
       <div class="hint" style="margin-top:6px">
-        自适应：手机上控制卡片整行、只读小卡两列；选「2 列」可一行放两张卡片（卡片会自动收紧）。
+        手机与桌面可各配一套。卡片宽度（1 列 / 2 列 / 整行）叠加在列数之上，可混排出「两列 + 单张整行」。
       </div>
 
       <label class="f">卡片尺寸</label>
@@ -1585,6 +1593,8 @@ class HaSharePanel extends LitElement {
       <label class="f">权限</label>
       ${this._seg(e.mode || "read", [["read", "只读"], ["control", "可控制"]],
         (v) => { e.mode = v; this.requestUpdate(); })}
+      ${!CONTROLLABLE_DOMAINS.has(domainOf(e.entity_id)) ? html`
+        <div class="hint">该实体类型不支持控制，访客页只会展示状态，不会出现按钮。</div>` : ""}
       ${e.mode === "control" ? html`
         <label class="f">操作次数上限</label>
         <div class="row">
@@ -1606,6 +1616,7 @@ class HaSharePanel extends LitElement {
       <label class="f">卡片宽度</label>
       ${this._seg(String(e.span || 1), [["1", "1 列"], ["2", "2 列"], ["3", "整行"]],
         (v) => { e.span = parseInt(v, 10) || 1; this.requestUpdate(); })}
+      <div class="hint">「整行」跨满当前所有列；列为 2 时选「2 列」也是整行。</div>
 
       <label class="f">展示属性</label>
       <select .value=${e.showAttrs}

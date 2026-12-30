@@ -104,11 +104,11 @@ body{background-color:var(--page-bg);
   background-image:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent),#ffffff 24%));
   box-shadow:0 8px 20px -12px var(--accent)}
 .btn.ghost-danger{color:var(--danger);border-color:transparent;background:var(--danger-weak)}
-/* 状态按钮：表示设备当前所处状态（如门锁已上锁 / 已解锁） */
-.btn.state-ok{color:var(--ok);background:var(--ok-weak);border-color:transparent;
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 30%,transparent)}
-.btn.state-warn{color:#b8790d;background:rgba(240,160,20,.16);border-color:transparent;
-  box-shadow:inset 0 0 0 1px rgba(240,160,20,.34)}
+/* 状态按钮：表示设备当前所处状态（如门锁已上锁 / 已解锁），边框与普通按钮一致 */
+.btn.state-ok{color:var(--ok);background:var(--ok-weak);
+  border-color:color-mix(in srgb,var(--ok) 32%,transparent)}
+.btn.state-warn{color:var(--warn,#b8790d);background:rgba(240,160,20,.16);
+  border-color:rgba(240,160,20,.36)}
 .btn.block{width:100%;flex:none}
 .btn-row{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}
 .btn-row .btn{flex:1 1 auto;min-width:78px}
@@ -217,9 +217,9 @@ input[type=color]{width:44px;height:32px;border:1px solid var(--line);border-rad
 .sec-grid .card{margin:0}
 .span-2{grid-column:span 2}
 .span-full{grid-column:1/-1}
-/* 手机宽度：带控制按钮的卡片独占整行，避免两列挤成豆腐块 */
+/* 手机端：仅在「自适应列数」时，带控制按钮的卡片独占整行 */
 @media (max-width:759px){
-  .sec-grid .card:has(.controls){grid-column:1/-1}
+  body:not(.cols-1):not(.cols-2) .sec-grid .card:has(.controls){grid-column:1/-1}
 }
 /* 单列布局：一行一张大卡 */
 body.layout-cards .sec-grid{grid-template-columns:1fr}
@@ -230,8 +230,10 @@ body.layout-compact .sec-grid .card{padding:12px 13px;border-radius:16px}
 body.layout-compact .card-icon{width:38px;height:38px;border-radius:12px;font-size:18px}
 body.layout-compact .card-name{font-size:14px}
 body.layout-compact .card-sub,body.layout-compact .attrs{display:none}
-body.layout-compact .card:has(.controls),
-body.layout-compact .card:has(.state-line){grid-column:1/-1}
+@media (max-width:759px){
+  body.layout-compact .card:has(.controls),
+  body.layout-compact .card:has(.state-line){grid-column:1/-1}
+}
 @media (min-width:760px){
   .sec-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 }
@@ -242,14 +244,13 @@ body.layout-compact .card:has(.state-line){grid-column:1/-1}
   .sec-grid{grid-template-columns:1fr}
   .span-2{grid-column:1/-1}
 }
-/* 每行列数（管理员在 UI 编辑里指定，覆盖上面的自适应规则） */
-body.cols-1 .sec-grid{grid-template-columns:1fr}
-body.cols-1 .span-2,
-body.cols-1 .span-full{grid-column:auto}
-body.cols-2 .sec-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-body.cols-2 .sec-grid .card:has(.controls){grid-column:auto}
-/* 双列时卡片与控件同步缩小，否则两列放不下 */
+/* 手机列数（≤759px）：管理员显式指定后不再自适应 */
 @media (max-width:759px){
+  body.cols-1 .sec-grid{grid-template-columns:1fr}
+  body.cols-1 .span-2,
+  body.cols-1 .span-full{grid-column:auto}
+  body.cols-2 .sec-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  /* 双列时卡片与控件同步缩小，否则两列放不下 */
   body.cols-2 .card{padding:12px 12px}
   body.cols-2 .card-icon{width:36px;height:36px;border-radius:11px;font-size:17px;order:1}
   body.cols-2 .card-sub,
@@ -266,6 +267,12 @@ body.cols-2 .sec-grid .card:has(.controls){grid-column:auto}
   body.cols-2 .btn-row{gap:6px}
   body.cols-2 .ctl-row{margin-top:10px}
   body.cols-2 .state-line{font-size:12.5px;padding:8px 10px}
+}
+/* 桌面列数（≥760px）：与手机列数相互独立 */
+@media (min-width:760px){
+  body.cols-d-2 .sec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.cols-d-3 .sec-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.cols-d-4 .sec-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
 /* ================= 卡片尺寸 / 风格 / 实体 ID 开关 ================= */
@@ -810,6 +817,9 @@ body{-webkit-tap-highlight-color:transparent}
     document.body.classList.add("size-" + (ui.card_size || "m"));
     document.body.classList.toggle("cols-1", ui.columns === "1");
     document.body.classList.toggle("cols-2", ui.columns === "2");
+    document.body.classList.toggle("cols-d-2", ui.columns_desktop === "2");
+    document.body.classList.toggle("cols-d-3", ui.columns_desktop === "3");
+    document.body.classList.toggle("cols-d-4", ui.columns_desktop === "4");
     if (ui.card_radius != null) style.setProperty("--radius", Number(ui.card_radius) + "px");
     if (ui.page_bg) style.setProperty("--page-bg", ui.page_bg);
     if (ui.card_bg) style.setProperty("--card-bg", ui.card_bg);
@@ -907,8 +917,8 @@ body{-webkit-tap-highlight-color:transparent}
       card.appendChild(el("div", "note warn", "⚠️ 设备不可用或已删除"));
       return card;
     }
-    // ---- 附加属性 ----
-    const attrs = visibleAttrs(entity);
+    // ---- 附加属性（没有状态的域不展示属性） ----
+    const attrs = showState ? visibleAttrs(entity) : [];
     if (attrs.length) {
       const box = el("div", "attrs");
       attrs.forEach(([k, v]) => {

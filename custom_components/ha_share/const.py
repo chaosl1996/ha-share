@@ -98,6 +98,7 @@ UI_CARD_RADIUS = "card_radius"
 UI_CARD_STYLE = "card_style"
 UI_PAGE_BG = "page_bg"
 UI_COLUMNS = "columns"
+UI_COLUMNS_DESKTOP = "columns_desktop"
 
 DEFAULT_UI = {
     UI_THEME: "light",
@@ -113,6 +114,7 @@ DEFAULT_UI = {
     UI_CARD_STYLE: "solid",
     UI_PAGE_BG: "",
     UI_COLUMNS: "auto",
+    UI_COLUMNS_DESKTOP: "auto",
 }
 
 # ---------------------------------------------------------------------------
