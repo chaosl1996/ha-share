@@ -39,6 +39,7 @@ CONF_POLL_INTERVAL = "poll_interval"
 CONF_LOG_RETENTION_DAYS = "log_retention_days"
 CONF_MAX_PASSWORD_RETRIES = "max_password_retries"
 CONF_LOCKOUT_MINUTES = "lockout_minutes"
+CONF_NOTIFY_SERVICE = "notify_service"
 
 MIN_POLL_INTERVAL = 2
 MAX_POLL_INTERVAL = 10
@@ -49,6 +50,7 @@ DEFAULT_SETTINGS = {
     CONF_LOG_RETENTION_DAYS: 90,
     CONF_MAX_PASSWORD_RETRIES: 5,
     CONF_LOCKOUT_MINUTES: 10,
+    CONF_NOTIFY_SERVICE: "",
 }
 
 # ---------------------------------------------------------------------------
@@ -87,6 +89,7 @@ UI_TEXT_COLOR = "text_color"
 UI_ACCENT = "accent"
 UI_TITLE = "title"
 UI_FOOTER = "footer"
+UI_LAYOUT = "layout"
 
 DEFAULT_UI = {
     UI_THEME: "light",
@@ -95,6 +98,7 @@ DEFAULT_UI = {
     UI_ACCENT: "",
     UI_TITLE: "",
     UI_FOOTER: "",
+    UI_LAYOUT: "cards",
 }
 
 # ---------------------------------------------------------------------------

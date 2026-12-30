@@ -17,6 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_NOTIFY_SERVICE,
     CONF_POLL_INTERVAL,
     DOMAIN,
     ENTITY_FIELD_ENTITY_ID,
@@ -165,6 +166,38 @@ def _check_gate(storage, share) -> web.Response | None:
 
 def _client_ip(request: web.Request) -> str:
     return request.remote or ""
+
+
+async def _async_notify_control(
+    hass: HomeAssistant, storage, share: dict, entity_id: str, action: str
+) -> None:
+    """Push a notification to the configured notify service after a control.
+
+    The service is configured in the integration settings (for example
+    ``notify.mobile_app_pixel``); an empty value disables notifications.
+    """
+    service_name = str(storage.settings.get(CONF_NOTIFY_SERVICE) or "").strip()
+    if not service_name:
+        return
+    state = hass.states.get(entity_id)
+    name = entity_id
+    if state is not None:
+        name = state.attributes.get("friendly_name") or entity_id
+    share_name = share.get(FIELD_NAME) or "分享"
+    title = "HA Share · 控制提醒"
+    message = f"{share_name}：{name} 执行了 {action}"
+    try:
+        if "." in service_name:
+            notify_domain, notify_service = service_name.split(".", 1)
+        else:
+            notify_domain, notify_service = "notify", service_name
+        await hass.services.async_call(
+            notify_domain, notify_service,
+            {"title": title, "message": message},
+            blocking=False,
+        )
+    except Exception as err:  # noqa: BLE001 - notification must never break control
+        LOGGER.warning("ha_share notify failed (%s): %s", service_name, err)
 
 
 def _entity_view(hass: HomeAssistant, entity: dict, actions: list[str] | None = None) -> dict:
@@ -516,6 +549,9 @@ class ShareCallView(HomeAssistantView):
         actions = None
         if not is_known_domain(domain):
             actions = get_allowed_services(hass, domain)
+        await _async_notify_control(
+            hass, storage, share, entity_id, f"{domain}.{service}"
+        )
         return web.json_response(
             {
                 "ok": True,

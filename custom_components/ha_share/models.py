@@ -16,6 +16,7 @@ from .const import (
     CONF_LOCKOUT_MINUTES,
     CONF_LOG_RETENTION_DAYS,
     CONF_MAX_PASSWORD_RETRIES,
+    CONF_NOTIFY_SERVICE,
     CONF_POLL_INTERVAL,
     ENTITY_FIELD_ENTITY_ID,
     ENTITY_FIELD_ATTR_NAMES,
@@ -46,6 +47,7 @@ from .const import (
     UI_ACCENT,
     UI_CARD_BG,
     UI_FOOTER,
+    UI_LAYOUT,
     UI_TEXT_COLOR,
     UI_THEME,
     UI_TITLE,
@@ -55,6 +57,7 @@ SHARE_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
 _MODES = (MODE_READ, MODE_CONTROL)
 _THEMES = ("light", "dark")
+_LAYOUTS = ("cards", "compact")
 
 
 def _clamp_int(value: Any, default: int, lo: int, hi: int) -> int:
@@ -96,6 +99,7 @@ def normalize_settings(data: dict | None) -> dict:
         CONF_LOCKOUT_MINUTES: _clamp_int(
             data.get(CONF_LOCKOUT_MINUTES), DEFAULT_SETTINGS[CONF_LOCKOUT_MINUTES], 1, 1440,
         ),
+        CONF_NOTIFY_SERVICE: str(data.get(CONF_NOTIFY_SERVICE) or "").strip(),
     }
 
 
@@ -105,8 +109,12 @@ def normalize_ui(data: dict | None) -> dict:
     theme = data.get(UI_THEME, "light")
     if theme not in _THEMES:
         theme = "light"
+    layout = data.get(UI_LAYOUT, "cards")
+    if layout not in _LAYOUTS:
+        layout = "cards"
     ui = {
         UI_THEME: theme,
+        UI_LAYOUT: layout,
         UI_CARD_BG: str(data.get(UI_CARD_BG) or "").strip(),
         UI_TEXT_COLOR: str(data.get(UI_TEXT_COLOR) or "").strip(),
         UI_ACCENT: str(data.get(UI_ACCENT) or "").strip(),

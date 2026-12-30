@@ -200,7 +200,7 @@ class HaSharePanel extends LitElement {
       start: "", end: "", poll: "",
       entities: [],
       hasPassword: false, newPassword: "", clearPassword: false,
-      ui: { theme: "light", card_bg: "", text_color: "", accent: "", title: "", footer: "" },
+      ui: { theme: "light", layout: "cards", card_bg: "", text_color: "", accent: "", title: "", footer: "" },
     };
   }
 
@@ -228,6 +228,7 @@ class HaSharePanel extends LitElement {
       newPassword: "", clearPassword: false,
       ui: {
         theme: (share.ui && share.ui.theme) || "light",
+        layout: (share.ui && share.ui.layout) || "cards",
         card_bg: (share.ui && share.ui.card_bg) || "",
         text_color: (share.ui && share.ui.text_color) || "",
         accent: (share.ui && share.ui.accent) || "",
@@ -274,7 +275,12 @@ class HaSharePanel extends LitElement {
     this._dragIdx = idx;
     this.requestUpdate();
     const move = (e) => {
-      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      // 面板运行在 shadow DOM 中，document.elementFromPoint 只能拿到宿主元素，
+      // 必须用 renderRoot 才命中内部的 tr
+      const root = this.renderRoot;
+      const hit = (root && root.elementFromPoint)
+        ? root.elementFromPoint(e.clientX, e.clientY)
+        : document.elementFromPoint(e.clientX, e.clientY);
       const tr = hit && hit.closest ? hit.closest("tr[data-idx]") : null;
       if (!tr) return;
       const to = Number(tr.getAttribute("data-idx"));
@@ -366,6 +372,14 @@ class HaSharePanel extends LitElement {
   }
 
   /* ============================== 设置 ============================== */
+  _notifyOptions() {
+    const svc = (this.hass && this.hass.services && this.hass.services.notify) || {};
+    return Object.keys(svc)
+      .filter((n) => n !== "reload")
+      .map((n) => "notify." + n)
+      .sort();
+  }
+
   _startEditSettings() {
     this._settingsDraft = { ...this._settings };
   }
@@ -982,6 +996,12 @@ class HaSharePanel extends LitElement {
             <input type="text" .value=${d.ui.title} @input=${(e) => { d.ui.title = e.target.value; }} />
           </div>
         </div>
+        <label class="f">卡片布局</label>
+        <select .value=${d.ui.layout || "cards"} @change=${(e) => { d.ui.layout = e.target.value; this.requestUpdate(); }}>
+          <option value="cards">标准卡片（一行一张，信息完整）</option>
+          <option value="compact">紧凑模式（简单设备两列并排）</option>
+        </select>
+        <div class="hint">紧凑模式下，只有开关/状态类卡片会并排显示，带控件或长状态的卡片仍占满一行。</div>
         <div class="grid2">
           <div>
             <label class="f">卡片背景色</label>
@@ -1056,6 +1076,14 @@ class HaSharePanel extends LitElement {
               @input=${(e) => { d.lockout_minutes = parseInt(e.target.value, 10) || 10; }} />
           </div>
         </div>
+        <label class="f">操作通知（访客每次控制成功后推送到手机；留空关闭）</label>
+        <input type="text" list="hs-notify-services" placeholder="notify.mobile_app_xxx"
+          .value=${d.notify_service || ""}
+          @input=${(e) => { d.notify_service = e.target.value; }} />
+        <datalist id="hs-notify-services">
+          ${this._notifyOptions().map((n) => html`<option value=${n}></option>`)}
+        </datalist>
+        <div class="hint">下拉里是当前可用的 notify 服务（HA 的移动应用一般在 notify.mobile_app_ 前缀下）。</div>
         <div class="row" style="justify-content:flex-end;margin-top:14px">
           <button class="btn primary" ?disabled=${this._busy} @click=${() => this._saveSettings()}>
             ${this._busy ? "保存中…" : "保存设置"}

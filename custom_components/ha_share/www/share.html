@@ -129,6 +129,7 @@ body{background-color:var(--page-bg);
 .ctl-row{margin-top:14px}
 .ctl-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;
   color:var(--muted);gap:8px}
+.ctl-head select{width:auto;max-width:62%;padding:5px 9px;font-size:12px;border-radius:9px}
 .ctl-val{color:var(--text);font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;
@@ -202,6 +203,24 @@ input[type=color]{width:44px;height:32px;border:1px solid var(--line);border-rad
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.ok{background:rgba(18,148,107,.96)}
 .toast.error{background:rgba(200,48,58,.96)}
+
+/* ================= 紧凑布局（管理员可为单条分享选择） ================= */
+body.layout-compact #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.layout-compact #cards .card{margin:0}
+body.layout-compact .card{padding:12px 13px;border-radius:16px}
+body.layout-compact .card-icon{width:38px;height:38px;border-radius:12px;font-size:18px}
+body.layout-compact .card-name{font-size:14px}
+body.layout-compact .card-sub{display:none}
+body.layout-compact .attrs{display:none}
+/* 带控件或长状态的卡片仍占满一行，避免控件被挤扁 */
+body.layout-compact .card:has(.controls),
+body.layout-compact .card:has(.state-line){grid-column:1/-1}
+@media (min-width:760px){
+  body.layout-compact #cards{display:grid;columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:14px}
+}
+@media (max-width:360px){
+  body.layout-compact #cards{grid-template-columns:1fr}
+}
 
 /* ================= 响应式 / 输入体验增强 ================= */
 :where(button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -729,6 +748,7 @@ body{-webkit-tap-highlight-color:transparent}
     // 主题 + 管理员自定义颜色
     document.body.classList.toggle("theme-dark", ui.theme === "dark");
     document.body.classList.toggle("theme-light", ui.theme !== "dark");
+    document.body.classList.toggle("layout-compact", ui.layout === "compact");
     const style = document.body.style;
     if (ui.card_bg) style.setProperty("--card-bg", ui.card_bg);
     if (ui.text_color) style.setProperty("--text", ui.text_color);
@@ -933,20 +953,35 @@ body{-webkit-tap-highlight-color:transparent}
     light(entity, wrap) {
       const a = entity.attributes || {};
       const on = entity.state === "on";
+      const modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : [];
+      const onlyOnOff = modes.length === 1 && modes[0] === "onoff";
       wrap.appendChild(rowToggle(on ? "电源 · 已开启" : "电源 · 已关闭", on,
         (v) => callService(entity, v ? "turn_on" : "turn_off")));
-      if (a.brightness != null) {
-        wrap.appendChild(sliderRow("亮度", Math.max(1, Math.round(a.brightness / 255 * 100)),
-          1, 100, 1, (v) => v + "%",
+
+      // 亮度：灯具关闭时实体往往不带 brightness 属性，这里仍给出滑杆（默认 100%）
+      if (!onlyOnOff) {
+        const pct = a.brightness != null ? Math.max(1, Math.round(a.brightness / 255 * 100)) : 100;
+        wrap.appendChild(sliderRow("亮度", pct, 1, 100, 1, (v) => Math.round(v) + "%",
           (v) => callService(entity, "turn_on", { brightness: Math.round(v * 2.55) })));
       }
-      if (a.min_mireds != null && a.max_mireds != null) {
-        const cur = a.color_temp != null ? a.color_temp : Math.round((a.min_mireds + a.max_mireds) / 2);
-        wrap.appendChild(sliderRow("色温", cur, a.min_mireds, a.max_mireds, 1,
-          (v) => fmtNum(v) + " K",
-          (v) => callService(entity, "turn_on", { color_temp: Math.round(v) })));
+
+      // 色温：新版 HA 用 kelvin 属性，旧版用 mireds，这里统一按 K 呈现
+      let minK = null, maxK = null, curK = null;
+      if (a.min_color_temp_kelvin != null && a.max_color_temp_kelvin != null) {
+        minK = Number(a.min_color_temp_kelvin);
+        maxK = Number(a.max_color_temp_kelvin);
+        if (a.color_temp_kelvin != null) curK = Number(a.color_temp_kelvin);
+      } else if (a.min_mireds != null && a.max_mireds != null) {
+        minK = Math.round(1e6 / Number(a.max_mireds));
+        maxK = Math.round(1e6 / Number(a.min_mireds));
+        if (a.color_temp != null) curK = Math.round(1e6 / Number(a.color_temp));
       }
-      const modes = a.supported_color_modes || [];
+      if (minK != null && maxK != null) {
+        const cur = curK != null ? curK : Math.round((minK + maxK) / 2);
+        wrap.appendChild(sliderRow("色温", cur, minK, maxK, 10, (v) => Math.round(v) + " K",
+          (v) => callService(entity, "turn_on", { color_temp_kelvin: Math.round(v) })));
+      }
+
       if (modes.some((m) => m === "xy" || m === "hs" || m === "rgb" || m === "rgbw" || m === "rgbww")) {
         const row = el("div", "ctl-row");
         const head = el("div", "ctl-head");
@@ -966,6 +1001,24 @@ body{-webkit-tap-highlight-color:transparent}
           callService(entity, "turn_on", { rgb_color: [r, g, b] });
         });
         head.appendChild(input);
+        row.appendChild(head);
+        wrap.appendChild(row);
+      }
+
+      if (Array.isArray(a.effect_list) && a.effect_list.length) {
+        const row = el("div", "ctl-row");
+        const head = el("div", "ctl-head");
+        head.appendChild(el("span", "ctl-name", "灯效"));
+        const sel = document.createElement("select");
+        a.effect_list.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          if (name === a.effect) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", () => callService(entity, "turn_on", { effect: sel.value }));
+        head.appendChild(sel);
         row.appendChild(head);
         wrap.appendChild(row);
       }
