@@ -88,6 +88,7 @@ class HaSharePanel extends LitElement {
     this._logTotal = 0;
     this._logFilter = { share_id: "", start: "", end: "" };
     this._toastTimer = null;
+    this._dragIdx = -1;
   }
 
   firstUpdated() {
@@ -256,6 +257,48 @@ class HaSharePanel extends LitElement {
     return filtered.slice(0, 80);
   }
 
+  /* 实体图标：优先管理员自定义，其次实体自身 icon，最后按域回退 emoji */
+  _iconTpl(eid, custom) {
+    const raw = String(custom || "").trim();
+    const st = this.hass && this.hass.states && this.hass.states[eid];
+    const icon = raw || (st && st.attributes && st.attributes.icon) || "";
+    if (icon.startsWith("mdi:")) return html`<ha-icon class="ic" .icon=${icon}></ha-icon>`;
+    if (raw) return html`<span class="ic">${raw}</span>`;
+    return html`<span class="ic">${iconOf(eid)}</span>`;
+  }
+
+  /* ---------- 已选实体拖动排序（鼠标 + 触屏，pointer 事件） ---------- */
+  _dragStart(ev, idx) {
+    if (!this._draft) return;
+    ev.preventDefault();
+    this._dragIdx = idx;
+    this.requestUpdate();
+    const move = (e) => {
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const tr = hit && hit.closest ? hit.closest("tr[data-idx]") : null;
+      if (!tr) return;
+      const to = Number(tr.getAttribute("data-idx"));
+      if (Number.isNaN(to) || to === this._dragIdx) return;
+      const arr = this._draft.entities;
+      const [item] = arr.splice(this._dragIdx, 1);
+      arr.splice(to, 0, item);
+      this._dragIdx = to;
+      this.requestUpdate();
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      document.body.style.userSelect = "";
+      this._dragIdx = -1;
+      this.requestUpdate();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    document.body.style.userSelect = "none";
+  }
+
   _togglePick(entityId) {
     const d = this._draft;
     const idx = d.entities.findIndex((e) => e.entity_id === entityId);
@@ -400,152 +443,205 @@ class HaSharePanel extends LitElement {
   /* ============================== 样式 ============================== */
   static styles = css`
     :host {
-      --hs-primary: var(--primary-color, #03a9f4);
-      --hs-text: var(--primary-text-color, #212121);
-      --hs-muted: var(--secondary-text-color, #727272);
+      --hs-primary: var(--primary-color, #3f6bf5);
+      --hs-text: var(--primary-text-color, #101828);
+      --hs-muted: var(--secondary-text-color, #667085);
       --hs-card: var(--card-background-color, #fff);
-      --hs-bg: var(--primary-background-color, #fafafa);
-      --hs-line: var(--divider-color, #e0e0e0);
-      --hs-err: var(--error-color, #db4437);
+      --hs-bg: var(--primary-background-color, #f4f6fb);
+      --hs-line: var(--divider-color, #e7ebf2);
+      --hs-err: var(--error-color, #dc2f3b);
+      --hs-radius: 16px;
+      --hs-shadow: 0 1px 2px rgba(16,24,40,.05), 0 12px 30px -22px rgba(16,24,40,.35);
       display: block;
       color: var(--hs-text);
       -webkit-font-smoothing: antialiased;
+      font-size: 14px;
     }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 16px 16px 40px; }
-    h1 { font-size: 22px; margin: 8px 0 4px; display: flex; align-items: center; gap: 10px; }
-    .sub { color: var(--hs-muted); font-size: 13px; margin: 0 0 12px; word-break: break-all; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 18px 18px 48px; }
+    h1 { font-size: 23px; font-weight: 700; letter-spacing: -.02em; margin: 10px 0 6px;
+      display: flex; align-items: center; gap: 10px; }
+    .sub { color: var(--hs-muted); font-size: 13px; margin: 0 0 14px; word-break: break-all; }
 
-    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--hs-line); margin-bottom: 16px; }
+    /* ---------- 顶部页签：胶囊样式 ---------- */
+    .tabs { display: flex; gap: 6px; margin-bottom: 18px; padding: 5px;
+      background: var(--hs-bg); border: 1px solid var(--hs-line); border-radius: 13px; }
     .tab {
-      appearance: none; background: none; border: none; border-bottom: 2px solid transparent;
-      padding: 10px 16px; font-size: 14px; font-weight: 500; color: var(--hs-muted);
-      cursor: pointer;
+      appearance: none; background: none; border: none; border-radius: 9px;
+      padding: 9px 18px; font-size: 13.5px; font-weight: 600; color: var(--hs-muted);
+      cursor: pointer; transition: background .15s, color .15s;
     }
-    .tab.active { color: var(--hs-primary); border-bottom-color: var(--hs-primary); }
+    .tab:hover { color: var(--hs-text); }
+    .tab.active { color: #fff; background: var(--hs-primary);
+      box-shadow: 0 6px 14px -8px var(--hs-primary); }
 
+    /* ---------- 卡片 ---------- */
     .card {
-      background: var(--hs-card); border-radius: var(--ha-card-border-radius, 12px);
-      box-shadow: var(--ha-card-box-shadow, 0 2px 4px rgba(0,0,0,.06));
+      background: var(--hs-card); border-radius: var(--hs-radius);
+      box-shadow: var(--hs-shadow);
       border: 1px solid var(--hs-line);
-      padding: 16px; margin-bottom: 14px;
+      padding: 18px; margin-bottom: 16px;
     }
     .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .row > .row-input { flex: 1; min-width: 0; }
     .grow { flex: 1; }
+    .save-bar { position: sticky; bottom: 0; z-index: 5; justify-content: flex-end;
+      margin: 4px -18px -6px; padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+      background: var(--hs-bg); border-top: 1px solid var(--hs-line); }
 
+    /* ---------- 按钮 ---------- */
     button.btn {
-      appearance: none; border: 1px solid var(--hs-line); background: var(--hs-card); color: var(--hs-text);
-      border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 500; cursor: pointer;
-      white-space: nowrap;
-    }
-    button.btn:hover { filter: brightness(1.05); }
-    button.btn:disabled { opacity: .5; cursor: default; }
-    button.btn.primary { background: var(--hs-primary); border-color: var(--hs-primary); color: #fff; }
-    button.btn.danger { color: var(--hs-err); border-color: var(--hs-err); }
-    button.btn.small { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
-
-    label.f { display: block; font-size: 12px; color: var(--hs-muted); margin: 12px 0 4px; }
-    label.f:first-child { margin-top: 0; }
-    input[type=text], input[type=number], input[type=password], input[type=datetime-local], select, textarea {
-      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--hs-line);
-      background: var(--hs-card); color: var(--hs-text); font-size: 14px; box-sizing: border-box;
+      appearance: none; border: 1px solid var(--hs-line); background: var(--hs-bg); color: var(--hs-text);
+      border-radius: 11px; min-height: 38px; padding: 8px 15px; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: filter .15s, transform .06s, opacity .15s;
       font-family: inherit;
     }
-    textarea { resize: vertical; min-height: 56px; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--hs-primary); }
-    input[type=color] { width: 40px; height: 34px; padding: 2px; border: 1px solid var(--hs-line);
-      border-radius: 8px; background: var(--hs-card); cursor: pointer; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-    .hint { font-size: 12px; color: var(--hs-muted); margin-top: 4px; line-height: 1.5; }
+    button.btn:active { transform: scale(.98); }
+    button.btn:hover { filter: brightness(1.03); }
+    button.btn:disabled { opacity: .5; cursor: default; }
+    button.btn.primary { background-color: var(--hs-primary); border-color: transparent; color: #fff;
+      background-image: linear-gradient(135deg, var(--hs-primary), color-mix(in srgb, var(--hs-primary), #fff 22%));
+      box-shadow: 0 8px 18px -12px var(--hs-primary); }
+    button.btn.danger { color: var(--hs-err); border-color: color-mix(in srgb, var(--hs-err) 35%, transparent);
+      background: color-mix(in srgb, var(--hs-err) 8%, transparent); }
+    button.btn.small { min-height: 30px; padding: 4px 10px; font-size: 12px; border-radius: 9px; }
+    button.btn.ghost { background: transparent; border-color: transparent; color: var(--hs-muted); }
+
+    /* ---------- 表单 ---------- */
+    label.f { display: block; font-size: 12px; font-weight: 600; color: var(--hs-muted); margin: 14px 0 6px; }
+    label.f:first-child { margin-top: 0; }
+    input[type=text], input[type=number], input[type=password], input[type=datetime-local], select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--hs-line);
+      background: var(--hs-bg); color: var(--hs-text); font-size: 14px; box-sizing: border-box;
+      font-family: inherit; transition: border-color .15s, box-shadow .15s;
+    }
+    textarea { resize: vertical; min-height: 60px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--hs-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--hs-primary) 16%, transparent); }
+    input[type=color] { width: 42px; height: 36px; padding: 2px; border: 1px solid var(--hs-line);
+      border-radius: 9px; background: var(--hs-card); cursor: pointer; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .hint { font-size: 12px; color: var(--hs-muted); margin-top: 6px; line-height: 1.55; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
     .color-row { display: flex; align-items: center; gap: 10px; }
     .color-row .mono { flex: 1; }
 
-    /* 状态徽标：禁止换行与收缩，避免被挤成竖排 */
-    .st { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px;
+    /* ---------- 状态徽标 ---------- */
+    .st { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px;
       font-weight: 600; white-space: nowrap; flex: none; }
     .st-ok { background: rgba(48,145,80,.14); color: #2e9e5b; }
     .st-warn { background: rgba(240,160,20,.16); color: #c07a0a; }
     .st-err { background: rgba(219,68,55,.13); color: var(--hs-err); }
     .st-gray { background: rgba(128,128,128,.15); color: var(--hs-muted); }
 
-    /* 分享列表卡片：名称与状态徽标同行，其余信息占满整卡宽度 */
+    /* ---------- 分享列表 ---------- */
     .share-head { display: flex; align-items: center; gap: 10px; }
-    .share-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; margin: 0; word-break: break-all; }
-    .share-meta { font-size: 12px; color: var(--hs-muted); margin-top: 4px; line-height: 1.7; }
+    .share-name { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 650; margin: 0;
+      word-break: break-all; letter-spacing: -.01em; }
+    .share-meta { font-size: 12px; color: var(--hs-muted); margin-top: 6px; line-height: 1.75; }
     .share-meta .nw { white-space: nowrap; }
-    .share-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .url-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+    .share-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .url-row { display: flex; align-items: center; gap: 8px; margin-top: 10px;
+      background: var(--hs-bg); border: 1px solid var(--hs-line); border-radius: 11px; padding: 4px 4px 4px 12px; }
     .url-row .mono { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .url-row .btn { flex: none; }
 
-    /* 实体选择器 */
+    /* ---------- 实体图标 ---------- */
+    .ic { width: 22px; height: 22px; flex: none; display: inline-flex; align-items: center;
+      justify-content: center; font-size: 16px; line-height: 1; color: var(--hs-muted); }
+    ha-icon.ic { --mdc-icon-size: 20px; color: var(--hs-primary); }
+
+    /* ---------- 实体选择器 ---------- */
     .picker-list {
-      max-height: 260px; overflow-y: auto; border: 1px solid var(--hs-line);
-      border-radius: 10px; margin-top: 8px;
+      max-height: 300px; overflow-y: auto; border: 1px solid var(--hs-line);
+      border-radius: 12px; margin-top: 10px; background: var(--hs-card);
     }
     .pick-row {
-      display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer;
-      border-bottom: 1px solid var(--hs-line); font-size: 14px;
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer;
+      border-bottom: 1px solid var(--hs-line); font-size: 14px; transition: background .12s;
     }
     .pick-row:last-child { border-bottom: none; }
-    .pick-row:hover { background: rgba(127,127,127,.12); }
+    .pick-row:hover { background: color-mix(in srgb, var(--hs-primary) 7%, transparent); }
     .pick-row .eid { color: var(--hs-muted); font-size: 12px; flex: none; max-width: 44%;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pick-row .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pick-ic { width: 22px; text-align: center; }
-    input.cb { width: 16px; height: 16px; flex: none; }
+    input.cb { width: 16px; height: 16px; flex: none; accent-color: var(--hs-primary); }
 
-    /* 已选实体配置表 */
+    /* ---------- 已选实体配置表 ---------- */
+    .etab-wrap { overflow-x: auto; border: 1px solid var(--hs-line); border-radius: 12px; }
     table.etab { width: 100%; border-collapse: collapse; font-size: 13px; }
     table.etab th {
-      text-align: left; font-size: 12px; color: var(--hs-muted); font-weight: 500;
-      padding: 6px 8px; border-bottom: 1px solid var(--hs-line); white-space: nowrap;
+      text-align: left; font-size: 12px; color: var(--hs-muted); font-weight: 600;
+      padding: 9px 10px; border-bottom: 1px solid var(--hs-line); white-space: nowrap;
+      background: var(--hs-bg); position: sticky; top: 0; z-index: 1;
     }
-    table.etab td { padding: 8px; border-bottom: 1px solid var(--hs-line); vertical-align: middle; }
-    .etab-wrap { overflow-x: auto; }
-    .ent-name { font-weight: 500; white-space: nowrap; }
-    .ent-eid { color: var(--hs-muted); font-size: 11px; word-break: break-all; }
-    .rem { font-size: 11px; color: var(--hs-muted); white-space: nowrap; }
+    table.etab td { padding: 10px; border-bottom: 1px solid var(--hs-line); vertical-align: middle; }
+    table.etab tbody tr:last-child td { border-bottom: none; }
+    table.etab tbody tr { transition: background .12s; }
+    table.etab tbody tr:hover { background: color-mix(in srgb, var(--hs-primary) 5%, transparent); }
+    .ent-name { font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+    .ent-name > span { overflow: hidden; text-overflow: ellipsis; }
+    .ent-eid { color: var(--hs-muted); font-size: 11px; word-break: break-all; margin-top: 3px; }
+    .rem { font-size: 11px; color: var(--hs-muted); white-space: nowrap; margin-top: 3px; }
+    .etab-ctl { display: flex; align-items: center; gap: 6px; }
+    .row-end { text-align: right; }
+
+    /* 拖拽排序 */
+    th.drag-th { width: 34px; text-align: center; color: var(--hs-muted); }
+    td.drag-cell { width: 34px; padding: 6px 4px !important; text-align: center; }
+    .drag-handle {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 34px; border-radius: 8px; color: var(--hs-muted);
+      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+      font-size: 15px; letter-spacing: -1px; transition: background .12s, color .12s;
+    }
+    .drag-handle:hover { background: color-mix(in srgb, var(--hs-primary) 10%, transparent);
+      color: var(--hs-primary); }
+    .drag-handle:active { cursor: grabbing; }
+    tr.dragging { opacity: .55; }
+    tr.dragging td { background: color-mix(in srgb, var(--hs-primary) 7%, transparent) !important; }
+
     /* 自定义属性配置展开行 */
-    tr.attr-cfg > td { padding: 4px 8px 12px; border-bottom: 1px solid var(--hs-line); }
-    .attr-cfg-box { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto;
-      border: 1px dashed var(--hs-line); border-radius: 10px; padding: 8px 10px; }
+    tr.attr-cfg > td { padding: 4px 10px 14px; border-bottom: 1px solid var(--hs-line); }
+    .attr-cfg-box { display: flex; flex-direction: column; gap: 7px; max-height: 280px; overflow-y: auto;
+      border: 1px dashed var(--hs-line); border-radius: 12px; padding: 10px 12px; }
     .attr-cfg-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
     .attr-cfg-row .mono { flex: 0 0 auto; max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .attr-cfg-row input[type=text] { flex: 1; min-width: 0; width: auto; }
-    .etab input[type=text] { width: 90px; padding: 5px 8px; font-size: 12px; }
-    .etab input[type=number] { width: 70px; padding: 5px 8px; font-size: 12px; }
-    .etab select { width: auto; padding: 5px 8px; font-size: 12px; }
+    .attr-cfg-row input[type=text] { flex: 1; min-width: 0; width: auto; padding: 6px 9px; font-size: 12px; }
+    .etab input[type=text] { width: 92px; padding: 6px 8px; font-size: 12px; }
+    .etab input[type=number] { width: 72px; padding: 6px 8px; font-size: 12px; }
+    .etab select { width: auto; padding: 6px 8px; font-size: 12px; }
 
-    /* 日志表 */
+    /* ---------- 日志表 ---------- */
     table.ltab { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    table.ltab th { text-align: left; color: var(--hs-muted); font-weight: 500; padding: 6px 8px;
-      border-bottom: 1px solid var(--hs-line); white-space: nowrap; }
-    table.ltab td { padding: 6px 8px; border-bottom: 1px solid var(--hs-line); word-break: break-all; }
+    table.ltab th { text-align: left; color: var(--hs-muted); font-weight: 600; padding: 8px;
+      border-bottom: 1px solid var(--hs-line); white-space: nowrap; background: var(--hs-bg); }
+    table.ltab td { padding: 8px; border-bottom: 1px solid var(--hs-line); word-break: break-all; }
     .ev-ok { color: #2e9e5b; font-weight: 600; }
     .ev-err { color: var(--hs-err); font-weight: 600; }
     .ev-mut { color: var(--hs-muted); }
 
-    /* 弹层 */
-    .mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100;
-      display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .dlg { background: var(--hs-card); border-radius: 14px; padding: 20px; width: 100%;
-      max-width: 380px; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
-    .dlg h3 { margin: 0 0 10px; font-size: 16px; }
-    .dlg p { margin: 0 0 14px; font-size: 13px; color: var(--hs-muted); line-height: 1.6; }
+    /* ---------- 弹层 ---------- */
+    .mask { position: fixed; inset: 0; background: rgba(8,12,18,.5); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .dlg { background: var(--hs-card); border-radius: 20px; padding: 22px; width: 100%;
+      max-width: 400px; box-shadow: 0 24px 60px rgba(0,0,0,.32); }
+    .dlg h3 { margin: 0 0 10px; font-size: 16.5px; }
+    .dlg p { margin: 0 0 14px; font-size: 13px; color: var(--hs-muted); line-height: 1.65; }
     .dlg .row { margin-top: 12px; }
     .qr-img { display: block; margin: 8px auto; max-width: 240px; width: 100%; }
 
-    .toast { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(12px);
-      background: rgba(20,26,34,.92); color: #fff; padding: 10px 20px; border-radius: 999px;
-      font-size: 13px; opacity: 0; pointer-events: none; transition: all .2s; z-index: 120; max-width: 84vw; }
+    .toast { position: fixed; left: 50%; bottom: calc(34px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(18,24,33,.94); color: #fff; padding: 11px 20px; border-radius: 999px;
+      font-size: 13px; opacity: 0; pointer-events: none; transition: all .2s; z-index: 120;
+      max-width: 84vw; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .toast.ok { background: rgba(38,132,84,.95); }
-    .toast.error { background: rgba(186,48,44,.95); }
+    .toast.ok { background: rgba(38,132,84,.96); }
+    .toast.error { background: rgba(186,48,44,.96); }
 
-    .empty { text-align: center; color: var(--hs-muted); padding: 36px 0; font-size: 14px; }
-    .back { margin-bottom: 4px; }
+    .empty { text-align: center; color: var(--hs-muted); padding: 40px 0; font-size: 14px; }
+    .back { margin-bottom: 6px; }
 
     /* ---------- 输入体验 / 可访问性 ---------- */
     button.btn, .tab { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -560,11 +656,12 @@ class HaSharePanel extends LitElement {
     @media (pointer:coarse) {
       input[type=text], input[type=number], input[type=password],
       input[type=datetime-local], select, textarea { font-size: 16px; }
-      button.btn { padding: 10px 16px; }
-      button.btn.small { padding: 8px 12px; font-size: 13px; }
-      .tab { padding: 12px 16px; }
+      button.btn { min-height: 44px; padding: 10px 16px; }
+      button.btn.small { min-height: 34px; padding: 8px 12px; font-size: 13px; }
+      .tab { padding: 12px 18px; }
       .pick-row { padding: 12px; }
       input.cb { width: 18px; height: 18px; }
+      .drag-handle { width: 34px; height: 44px; font-size: 17px; }
     }
     @media (prefers-reduced-motion:reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -572,24 +669,21 @@ class HaSharePanel extends LitElement {
 
     /* ---------- 移动端适配：实体配置表卡片化 ---------- */
     @media (max-width: 640px) {
-      .wrap { padding: 10px 10px 32px; }
-      h1 { font-size: 19px; }
+      .wrap { padding: 12px 12px 40px; }
+      h1 { font-size: 20px; }
       .sub { font-size: 12px; }
       .tabs { overflow-x: auto; }
-      .tab { padding: 9px 12px; font-size: 13px; flex: none; white-space: nowrap; }
+      .tab { padding: 9px 14px; font-size: 13px; flex: none; white-space: nowrap; }
       .grid2 { grid-template-columns: 1fr; }
 
-      /* .row 内输入框独占一行，按钮组换行后均分宽度，文字完整不折行 */
       .row > .row-input { flex: 1 1 100%; }
       .row > .btn { flex: 1 1 auto; }
+      .save-bar { margin: 4px -12px -6px; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
       .etab-ctl { flex-wrap: wrap; }
-      /* 手机上分享链接单行省略展示，复制按钮保持同行 */
       .url-row { flex-wrap: nowrap; }
       .url-row .mono { min-width: 0; }
-      /* 操作按钮 3 列网格均分，避免删除按钮孤行换行 */
       .share-actions { display: grid; grid-template-columns: repeat(3, 1fr); }
       .share-actions button.btn { width: 100%; box-sizing: border-box; padding: 7px 4px; }
-      /* 已选实体卡片：标签与控件放不下时整体换行，杜绝横向溢出 */
       table.etab tr { max-width: 100%; box-sizing: border-box; }
       table.etab td[data-l] { flex-wrap: wrap; }
       .etab-ctl select { max-width: 100%; }
@@ -597,16 +691,21 @@ class HaSharePanel extends LitElement {
 
       table.etab thead { display: none; }
       table.etab, table.etab tbody, table.etab tr { display: block; width: 100%; }
+      .etab-wrap { border: none; overflow: visible; }
       table.etab tr {
-        border: 1px solid var(--hs-line); border-radius: 12px;
-        padding: 6px 12px; margin: 0 0 12px;
+        border: 1px solid var(--hs-line); border-radius: 14px;
+        padding: 8px 12px 10px; margin: 0 0 12px; position: relative;
+        box-shadow: var(--hs-shadow);
       }
       table.etab td {
         display: flex; align-items: center; justify-content: space-between;
         gap: 12px; padding: 7px 0; border-bottom: none;
       }
-      table.etab td.ent-cell { display: block; padding-bottom: 4px; }
-      tr.attr-cfg > td { display: block; padding: 4px 12px 12px; }
+      table.etab td.ent-cell { display: block; padding: 2px 34px 6px 0; }
+      table.etab td.drag-cell {
+        position: absolute; top: 6px; right: 6px; width: auto; padding: 0 !important;
+      }
+      tr.attr-cfg > td { display: block; padding: 4px 0 10px; }
       table.etab td.ent-cell .ent-name { white-space: normal; }
       table.etab td[data-l]::before {
         content: attr(data-l); font-size: 12px; color: var(--hs-muted); flex: none;
@@ -620,7 +719,6 @@ class HaSharePanel extends LitElement {
       .etab input[type=text] { width: 100%; }
       .etab select { max-width: 62%; }
 
-      /* 日志表手机上保持单行，超出部分横向滚动，避免逐字竖排 */
       table.ltab th, table.ltab td { white-space: nowrap; }
     }
   `;
@@ -733,7 +831,7 @@ class HaSharePanel extends LitElement {
             return html`
               <div class="pick-row" @click=${() => this._togglePick(eid)}>
                 <input type="checkbox" class="cb" .checked=${picked} @click=${(e) => e.stopPropagation()} @change=${() => this._togglePick(eid)} />
-                <span class="pick-ic">${iconOf(eid)}</span>
+                ${this._iconTpl(eid)}
                 <span class="grow">${st?.attributes?.friendly_name || eid}</span>
                 <span class="eid mono">${eid}</span>
               </div>`;
@@ -742,17 +840,21 @@ class HaSharePanel extends LitElement {
         </div>
 
         ${d.entities.length ? html`
-          <label class="f">已选实体（每个实体独立配置权限与次数）</label>
+          <label class="f">已选实体（拖动左侧 ⠿ 可调整访客页显示顺序）</label>
           <div class="etab-wrap">
             <table class="etab">
               <thead><tr>
-                <th>实体</th><th>权限</th><th>次数上限</th><th title="访客页卡片左侧图标：可填 emoji（如 💡），留空使用该类型设备的默认图标">图标</th><th>属性</th><th></th>
+                <th class="drag-th" title="拖动调整顺序">⇅</th>
+                <th>实体</th><th>权限</th><th>次数上限</th><th title="访客页卡片左侧图标：可填 emoji（如 💡）或 mdi 图标名，留空自动使用实体自身图标">图标</th><th>属性</th><th></th>
               </tr></thead>
               <tbody>
-                ${d.entities.map((e) => html`
-                  <tr>
+                ${d.entities.map((e, i) => html`
+                  <tr data-idx=${i} class=${this._dragIdx === i ? "dragging" : ""}>
+                    <td class="drag-cell">
+                      <span class="drag-handle" title="拖动排序" @pointerdown=${(ev) => this._dragStart(ev, i)}>⠿</span>
+                    </td>
                     <td class="ent-cell">
-                      <div class="ent-name">${iconOf(e.entity_id)} ${e.name}</div>
+                      <div class="ent-name">${this._iconTpl(e.entity_id, e.icon)}<span>${e.name}</span></div>
                       <div class="ent-eid mono">${e.entity_id}</div>
                       ${e.remaining != null ? html`<div class="rem">剩余 ${e.remaining} 次</div>` : ""}
                     </td>
@@ -794,7 +896,7 @@ class HaSharePanel extends LitElement {
                     <td class="row-end"><button class="btn small danger" @click=${() => this._togglePick(e.entity_id)}>✕</button></td>
                   </tr>
                   ${e.showAttrs === "custom" ? html`
-                  <tr class="attr-cfg"><td colspan="6">
+                  <tr class="attr-cfg"><td colspan="7">
                     <div class="attr-cfg-box">
                       <div class="hint">勾选要在访客页展示的属性；右侧输入框可自定义属性显示名称。</div>
                       ${this._entityAttrKeys(e.entity_id).map((k) => html`
@@ -896,7 +998,7 @@ class HaSharePanel extends LitElement {
         <input type="text" .value=${d.ui.footer} @input=${(e) => { d.ui.footer = e.target.value; }} />
       </div>
 
-      <div class="row" style="justify-content:flex-end">
+      <div class="row save-bar">
         <button class="btn" @click=${() => { this._draft = null; this._view = "list"; }}>取消</button>
         <button class="btn primary" ?disabled=${this._busy} @click=${() => this._saveShare()}>
           ${this._busy ? "保存中…" : "保存并生成链接"}
