@@ -27,6 +27,8 @@ from .const import (
     ENTITY_FIELD_NAME,
     ENTITY_FIELD_REMAINING,
     ENTITY_FIELD_SHOW_ATTRS,
+    ENTITY_FIELD_SECTION,
+    ENTITY_FIELD_SPAN,
     FIELD_CREATED_AT,
     FIELD_DESCRIPTION,
     FIELD_ENABLED,
@@ -62,7 +64,7 @@ SHARE_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
 _MODES = (MODE_READ, MODE_CONTROL)
 _THEMES = ("light", "dark")
-_LAYOUTS = ("cards", "compact")
+_LAYOUTS = ("grid", "cards", "compact")
 _CARD_SIZES = ("s", "m", "l")
 _CARD_STYLES = ("solid", "outline", "glass")
 
@@ -116,9 +118,9 @@ def normalize_ui(data: dict | None) -> dict:
     theme = data.get(UI_THEME, "light")
     if theme not in _THEMES:
         theme = "light"
-    layout = data.get(UI_LAYOUT, "cards")
+    layout = data.get(UI_LAYOUT, "grid")
     if layout not in _LAYOUTS:
-        layout = "cards"
+        layout = "grid"
     card_size = data.get(UI_CARD_SIZE, "m")
     if card_size not in _CARD_SIZES:
         card_size = "m"
@@ -198,6 +200,8 @@ def normalize_entity(data: dict | None) -> dict:
         ENTITY_FIELD_SHOW_ATTRS: bool(data.get(ENTITY_FIELD_SHOW_ATTRS, True)),
         ENTITY_FIELD_ATTRS: attrs,
         ENTITY_FIELD_ATTR_NAMES: attr_names,
+        ENTITY_FIELD_SECTION: str(data.get(ENTITY_FIELD_SECTION) or "").strip()[:40],
+        ENTITY_FIELD_SPAN: _clamp_int(data.get(ENTITY_FIELD_SPAN), 1, 1, 3),
     }
 
 

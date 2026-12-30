@@ -77,6 +77,8 @@ ENTITY_FIELD_LIMIT = "limit"
 ENTITY_FIELD_REMAINING = "remaining"
 ENTITY_FIELD_ICON = "icon"
 ENTITY_FIELD_SHOW_ATTRS = "show_attrs"
+ENTITY_FIELD_SECTION = "section"
+ENTITY_FIELD_SPAN = "span"
 ENTITY_FIELD_ATTRS = "attrs"
 ENTITY_FIELD_ATTR_NAMES = "attr_names"
 
@@ -103,7 +105,7 @@ DEFAULT_UI = {
     UI_ACCENT: "",
     UI_TITLE: "",
     UI_FOOTER: "",
-    UI_LAYOUT: "cards",
+    UI_LAYOUT: "grid",
     UI_SHOW_IDS: True,
     UI_CARD_SIZE: "m",
     UI_CARD_RADIUS: 20,

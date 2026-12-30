@@ -28,7 +28,9 @@ from .const import (
     ENTITY_FIELD_MODE,
     ENTITY_FIELD_NAME,
     ENTITY_FIELD_REMAINING,
+    ENTITY_FIELD_SECTION,
     ENTITY_FIELD_SHOW_ATTRS,
+    ENTITY_FIELD_SPAN,
     ERR_DISABLED,
     ERR_ENTITY_NOT_IN_SHARE,
     ERR_ENTITY_UNAVAILABLE,
@@ -259,6 +261,8 @@ def _entity_view(hass: HomeAssistant, entity: dict, actions: list[str] | None = 
         "remaining": entity.get(ENTITY_FIELD_REMAINING),
         "available": available,
         "state": state_obj.state if state_obj is not None else None,
+        "section": entity.get(ENTITY_FIELD_SECTION) or "",
+        "span": entity.get(ENTITY_FIELD_SPAN) or 1,
         "attributes": attributes,
         "display_attrs": display_attrs,
     }

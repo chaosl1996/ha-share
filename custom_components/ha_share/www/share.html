@@ -46,7 +46,7 @@ body{background-color:var(--page-bg);
   letter-spacing:-.02em;word-break:break-word}
 #page-desc{margin:5px 0 0;font-size:12.5px;color:var(--muted);line-height:1.6;white-space:pre-wrap}
 .page-footer{margin-top:22px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
-#cards{display:flex;flex-direction:column;gap:12px}
+#cards{display:flex;flex-direction:column;gap:20px}
 .empty-note{text-align:center;color:var(--muted);font-size:13px;padding:44px 0}
 
 .card{background:var(--card-bg);border:1px solid var(--line);border-radius:var(--radius,20px);
@@ -204,22 +204,34 @@ input[type=color]{width:44px;height:32px;border:1px solid var(--line);border-rad
 .toast.ok{background:rgba(18,148,107,.96)}
 .toast.error{background:rgba(200,48,58,.96)}
 
-/* ================= 紧凑布局（管理员可为单条分享选择） ================= */
-body.layout-compact #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-body.layout-compact #cards .card{margin:0}
-body.layout-compact .card{padding:12px 13px;border-radius:16px}
+/* ================= 分区网格（类 Lovelace Sections） ================= */
+.sec-head{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px}
+.sec-title{font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--muted)}
+.sec-count{font-size:11px;color:var(--muted);opacity:.75}
+.sec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sec-grid .card{margin:0}
+.span-2{grid-column:span 2}
+.span-full{grid-column:1/-1}
+/* 单列布局：一行一张大卡 */
+body.layout-cards .sec-grid{grid-template-columns:1fr}
+body.layout-cards .span-2,
+body.layout-cards .span-full{grid-column:auto}
+/* 紧凑布局：隐藏次要信息，控件类卡片仍占整行 */
+body.layout-compact .sec-grid .card{padding:12px 13px;border-radius:16px}
 body.layout-compact .card-icon{width:38px;height:38px;border-radius:12px;font-size:18px}
 body.layout-compact .card-name{font-size:14px}
-body.layout-compact .card-sub{display:none}
-body.layout-compact .attrs{display:none}
-/* 带控件或长状态的卡片仍占满一行，避免控件被挤扁 */
+body.layout-compact .card-sub,body.layout-compact .attrs{display:none}
 body.layout-compact .card:has(.controls),
 body.layout-compact .card:has(.state-line){grid-column:1/-1}
 @media (min-width:760px){
-  body.layout-compact #cards{display:grid;columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:14px}
+  .sec-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media (min-width:1060px){
+  .sec-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:360px){
-  body.layout-compact #cards{grid-template-columns:1fr}
+  .sec-grid{grid-template-columns:1fr}
+  .span-2{grid-column:1/-1}
 }
 
 /* ================= 卡片尺寸 / 风格 / 实体 ID 开关 ================= */
@@ -259,18 +271,13 @@ body{-webkit-tap-highlight-color:transparent}
   input[type=range]::-moz-range-thumb{width:22px;height:22px}
   .card:active{transform:scale(.995)}
 }
-/* 平板/桌面：瀑布流布局，不同高度的卡片按列独立堆叠 */
+/* 平板/桌面：容器放宽，网格列数由 .sec-grid 控制 */
 @media (min-width:760px){
-  .screen{--gutter:22px;max-width:760px}
-  #cards{display:block;columns:2;column-gap:16px}
-  #cards .card{margin:0 0 16px;break-inside:avoid;page-break-inside:avoid}
-  #cards .empty-note{column-span:all}
+  .screen{--gutter:22px;max-width:980px}
   .card{padding:17px 19px}
 }
 @media (min-width:1060px){
-  .screen{max-width:1140px}
-  #cards{columns:3;column-gap:18px}
-  #cards .card{margin:0 0 18px}
+  .screen{max-width:1240px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -801,11 +808,44 @@ body{-webkit-tap-highlight-color:transparent}
       box.appendChild(el("div", "empty-note", "该分享未绑定任何设备"));
       return;
     }
-    entities.forEach((entity) => box.appendChild(renderCard(entity)));
+    // 分区：按实体出现顺序分组，同一分区名的实体聚合在一起
+    const groups = [];
+    const index = new Map();
+    entities.forEach((entity) => {
+      const title = String(entity.section || "").trim();
+      let group = index.get(title);
+      if (!group) {
+        group = { title, items: [] };
+        index.set(title, group);
+        groups.push(group);
+      }
+      group.items.push(entity);
+    });
+    const showTitles = groups.length > 1 || (groups[0] && groups[0].title);
+    groups.forEach((group) => {
+      const section = el("section", "sec");
+      if (showTitles) {
+        const head = el("div", "sec-head");
+        head.appendChild(el("span", "sec-title", group.title || "其他"));
+        head.appendChild(el("span", "sec-count", String(group.items.length)));
+        section.appendChild(head);
+      }
+      const grid = el("div", "sec-grid");
+      group.items.forEach((entity) => grid.appendChild(renderCard(entity)));
+      section.appendChild(grid);
+      box.appendChild(section);
+    });
+  }
+
+  function spanClass(entity) {
+    const span = Number(entity.span) || 1;
+    if (span >= 3) return " span-full";
+    if (span === 2) return " span-2";
+    return "";
   }
 
   function renderCard(entity) {
-    const card = el("article", "card");
+    const card = el("article", "card" + spanClass(entity));
     // ---- 头部 ----
     const head = el("div", "card-head");
     head.appendChild(el("span", "card-icon", iconFor(entity)));

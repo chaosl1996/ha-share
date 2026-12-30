@@ -200,7 +200,7 @@ class HaSharePanel extends LitElement {
       start: "", end: "", poll: "",
       entities: [],
       hasPassword: false, newPassword: "", clearPassword: false,
-      ui: { theme: "light", layout: "cards", show_ids: true, card_size: "m", card_radius: 20,
+      ui: { theme: "light", layout: "grid", show_ids: true, card_size: "m", card_radius: 20,
         card_style: "solid", page_bg: "", card_bg: "", text_color: "", accent: "", title: "", footer: "" },
     };
   }
@@ -224,12 +224,14 @@ class HaSharePanel extends LitElement {
         attrs: [...(e.attrs || [])],
         attrNames: { ...(e.attr_names || {}) },
         remaining: e.remaining,
+        section: e.section || "",
+        span: e.span || 1,
       })),
       hasPassword: !!share.has_password,
       newPassword: "", clearPassword: false,
       ui: {
         theme: (share.ui && share.ui.theme) || "light",
-        layout: (share.ui && share.ui.layout) || "cards",
+        layout: (share.ui && share.ui.layout) || "grid",
         show_ids: share.ui ? share.ui.show_ids !== false : true,
         card_size: (share.ui && share.ui.card_size) || "m",
         card_radius: share.ui && share.ui.card_radius != null ? share.ui.card_radius : 20,
@@ -322,7 +324,7 @@ class HaSharePanel extends LitElement {
         entity_id: entityId,
         name: st?.attributes?.friendly_name || entityId,
         icon: "", mode: "read", limitMode: "unlimited", limit: "3",
-        showAttrs: "all", attrs: [], attrNames: {}, remaining: null,
+        showAttrs: "all", attrs: [], attrNames: {}, remaining: null, section: "", span: 1,
       });
     }
     this.requestUpdate();
@@ -344,6 +346,8 @@ class HaSharePanel extends LitElement {
       show_attrs: e.showAttrs !== "none",
       attrs: e.showAttrs === "custom" ? [...(e.attrs || [])] : null,
       attr_names: e.attrNames && Object.keys(e.attrNames).length ? { ...e.attrNames } : null,
+      section: e.section || "",
+      span: Number(e.span) || 1,
     }));
     const payload = {
       name: d.name.trim(),
@@ -630,6 +634,7 @@ class HaSharePanel extends LitElement {
     .attr-cfg-row .mono { flex: 0 0 auto; max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .attr-cfg-row input[type=text] { flex: 1; min-width: 0; width: auto; padding: 6px 9px; font-size: 12px; }
     .etab input[type=text] { width: 92px; padding: 6px 8px; font-size: 12px; }
+    .etab td[data-l="分区"] input[type=text] { width: 108px; }
     .etab input[type=number] { width: 72px; padding: 6px 8px; font-size: 12px; }
     .etab select { width: auto; padding: 6px 8px; font-size: 12px; }
 
@@ -864,10 +869,13 @@ class HaSharePanel extends LitElement {
         ${d.entities.length ? html`
           <label class="f">已选实体（拖动左侧 ⠿ 可调整访客页显示顺序）</label>
           <div class="etab-wrap">
+            <datalist id="hs-sections">
+              ${[...new Set(d.entities.map((x) => x.section).filter(Boolean))].map((s) => html`<option value=${s}></option>`)}
+            </datalist>
             <table class="etab">
               <thead><tr>
                 <th class="drag-th" title="拖动调整顺序">⇅</th>
-                <th>实体</th><th>权限</th><th>次数上限</th><th title="访客页卡片左侧图标：可填 emoji（如 💡）或 mdi 图标名，留空自动使用实体自身图标">图标</th><th>属性</th><th></th>
+                <th>实体</th><th>权限</th><th>次数上限</th><th>分区</th><th>宽度</th><th title="访客页卡片左侧图标：可填 emoji（如 💡）或 mdi 图标名，留空自动使用实体自身图标">图标</th><th>属性</th><th></th>
               </tr></thead>
               <tbody>
                 ${d.entities.map((e, i) => html`
@@ -899,6 +907,18 @@ class HaSharePanel extends LitElement {
                               @input=${(ev) => { e.limit = ev.target.value; }} />` : ""}
                         </div>` : html`<span class="etab-ctl">—</span>`}
                     </td>
+                    <td data-l="分区">
+                      <input type="text" list="hs-sections" placeholder="留空不分组" .value=${e.section || ""}
+                        @input=${(ev) => { e.section = ev.target.value; }} />
+                    </td>
+                    <td data-l="宽度">
+                      <select .value=${String(e.span || 1)}
+                        @change=${(ev) => { e.span = parseInt(ev.target.value, 10) || 1; this.requestUpdate(); }}>
+                        <option value="1">1 列</option>
+                        <option value="2">2 列</option>
+                        <option value="3">整行</option>
+                      </select>
+                    </td>
                     <td data-l="图标"><input type="text" placeholder="留空用默认" .value=${e.icon}
                       @input=${(ev) => { e.icon = ev.target.value; }} /></td>
                     <td data-l="属性">
@@ -918,7 +938,7 @@ class HaSharePanel extends LitElement {
                     <td class="row-end"><button class="btn small danger" @click=${() => this._togglePick(e.entity_id)}>✕</button></td>
                   </tr>
                   ${e.showAttrs === "custom" ? html`
-                  <tr class="attr-cfg"><td colspan="7">
+                  <tr class="attr-cfg"><td colspan="9">
                     <div class="attr-cfg-box">
                       <div class="hint">勾选要在访客页展示的属性；右侧输入框可自定义属性显示名称。</div>
                       ${this._entityAttrKeys(e.entity_id).map((k) => html`
@@ -1005,11 +1025,12 @@ class HaSharePanel extends LitElement {
           </div>
         </div>
         <label class="f">卡片布局</label>
-        <select .value=${d.ui.layout || "cards"} @change=${(e) => { d.ui.layout = e.target.value; this.requestUpdate(); }}>
-          <option value="cards">标准卡片（一行一张，信息完整）</option>
-          <option value="compact">紧凑模式（简单设备两列并排）</option>
+        <select .value=${d.ui.layout || "grid"} @change=${(e) => { d.ui.layout = e.target.value; this.requestUpdate(); }}>
+          <option value="grid">分区网格（类 Lovelace，按分区 + 列宽排列）</option>
+          <option value="cards">单列大卡片</option>
+          <option value="compact">紧凑模式（隐藏次要信息）</option>
         </select>
-        <div class="hint">紧凑模式下，只有开关/状态类卡片会并排显示，带控件或长状态的卡片仍占满一行。</div>
+        <div class="hint">分区名在下方实体表格的「分区」列填写，同名实体归入同一分区；宽度可选 1 列 / 2 列 / 整行。</div>
         <div class="grid2">
           <div>
             <label class="f">卡片尺寸</label>
