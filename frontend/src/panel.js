@@ -28,6 +28,7 @@ const EVENT_TEXT = {
 const LAYOUT_LABEL = { grid: "分区网格", cards: "单列大卡", compact: "紧凑模式" };
 const SIZE_LABEL = { s: "小卡片", m: "中卡片", l: "大卡片" };
 const STYLE_LABEL = { solid: "实心", outline: "描边", glass: "毛玻璃" };
+const COLUMN_LABEL = { auto: "自适应列数", "1": "每行 1 列", "2": "每行 2 列" };
 const CARD_EMOJI = ["💡", "🔌", "🔒", "🪟", "🌡️", "🔊", "🌀", "📟", "🚪", "🛏️", "🚿", "🤖", "⛅", "📷"];
 
 /** 把 #rrggbb 转成 rgba()，用于生成强调色的弱化底色 */
@@ -220,7 +221,8 @@ class HaSharePanel extends LitElement {
       entities: [],
       hasPassword: false, newPassword: "", clearPassword: false,
       ui: { theme: "light", layout: "grid", show_ids: true, card_size: "m", card_radius: 20,
-        card_style: "solid", page_bg: "", card_bg: "", text_color: "", accent: "", title: "", footer: "" },
+        card_style: "solid", page_bg: "", card_bg: "", text_color: "", accent: "",
+        columns: "auto", title: "", footer: "" },
     };
   }
 
@@ -234,7 +236,8 @@ class HaSharePanel extends LitElement {
       poll: share.poll_interval != null ? String(share.poll_interval) : "",
       entities: (share.entities || []).map((e) => ({
         entity_id: e.entity_id,
-        name: e.name || e.entity_id,
+        // 名称留空或与实体 ID 相同时，回退到 HA 的友好名称（历史数据常见这种情况）
+        name: (e.name && e.name !== e.entity_id) ? e.name : this._friendlyName(e.entity_id),
         icon: e.icon || "",
         mode: e.mode || "read",
         limitMode: e.limit == null ? "unlimited" : (e.limit === 1 ? "once" : "n"),
@@ -259,10 +262,24 @@ class HaSharePanel extends LitElement {
         card_bg: (share.ui && share.ui.card_bg) || "",
         text_color: (share.ui && share.ui.text_color) || "",
         accent: (share.ui && share.ui.accent) || "",
+        columns: (share.ui && share.ui.columns) || "auto",
         title: (share.ui && share.ui.title) || "",
         footer: (share.ui && share.ui.footer) || "",
       },
     };
+  }
+
+  /** 实体在 HA 中的友好名称，缺失时回退实体 ID */
+  _friendlyName(entityId) {
+    const st = this.hass && this.hass.states && this.hass.states[entityId];
+    return (st && st.attributes && st.attributes.friendly_name) || entityId;
+  }
+
+  /** 卡片展示名：自定义名优先，空或等于实体 ID 时用友好名称 */
+  _dispName(e) {
+    const n = String(e.name || "").trim();
+    if (n && n !== e.entity_id) return n;
+    return this._friendlyName(e.entity_id);
   }
 
   /** Attribute keys of an entity, minus the noise attributes (same set as backend HIDDEN_ATTRIBUTES). */
@@ -341,7 +358,7 @@ class HaSharePanel extends LitElement {
       const st = this.hass.states[entityId];
       d.entities.push({
         entity_id: entityId,
-        name: st?.attributes?.friendly_name || entityId,
+        name: this._friendlyName(entityId),
         icon: "", mode: "read", limitMode: "unlimited", limit: "3",
         showAttrs: "all", attrs: [], attrNames: {}, remaining: null, section: "", span: 1,
       });
@@ -358,6 +375,7 @@ class HaSharePanel extends LitElement {
     }
     const entities = d.entities.map((e) => ({
       entity_id: e.entity_id,
+      name: this._dispName(e),
       mode: e.mode,
       limit: e.limitMode === "unlimited" ? null
         : (e.limitMode === "once" ? 1 : Math.max(1, parseInt(e.limit, 10) || 1)),
@@ -797,8 +815,8 @@ class HaSharePanel extends LitElement {
     .pv-card.sel { outline: 2px solid var(--hs-primary); outline-offset: 1px; }
     .pv-card.sp2 { grid-column: span 2; }
     .pv-card.spfull { grid-column: 1 / -1; }
-    /* 与访客页保持一致：手机宽度下带控制按钮的卡片独占整行 */
-    .pv.narrow .pv-card:has(.pv-ctl) { grid-column: 1 / -1; }
+    /* 与访客页保持一致：仅在“自适应列数”下，带控制按钮的卡片独占整行 */
+    .pv.narrow.pv-cols-auto .pv-card:has(.pv-ctl) { grid-column: 1 / -1; }
     .pv-card-head { display: flex; align-items: center; gap: 9px; }
     .pv-icon { flex: none; width: var(--pv-icon, 46px); height: var(--pv-icon, 46px); border-radius: 13px;
       display: flex; align-items: center; justify-content: center; font-size: 19px; line-height: 1;
@@ -824,9 +842,13 @@ class HaSharePanel extends LitElement {
       white-space: normal; overflow-wrap: anywhere; }
     .pv-attr b { color: var(--pv-text); font-weight: 600; }
     .pv-ctl { display: flex; gap: 6px; margin-top: 9px; }
-    .pv-ctl > span { flex: 1; text-align: center; font-size: 11.5px; font-weight: 600;
-      padding: 6px 0; border-radius: 9px; background: var(--pv-chip); color: var(--pv-text); }
-    .pv-ctl > span.wide { flex: 1.6; }
+    .pv-btn { flex: 1; min-width: 0; text-align: center; font-size: 11.5px; font-weight: 600;
+      padding: 6px 2px; border-radius: 9px; background: var(--pv-chip); color: var(--pv-muted);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pv-btn.act { background: var(--pv-accent); color: #fff; }
+    .pv-btn.ok { background: rgba(18, 148, 107, .15); color: #12946b; }
+    .pv-btn.warn { background: rgba(240, 160, 20, .17); color: #b8790d; }
+    .pv-btn.current { box-shadow: inset 0 0 0 1.5px currentColor; }
     .pv-foot { margin-top: 16px; text-align: center; font-size: 11px;
       color: var(--pv-muted); line-height: 1.6; }
     .pv-grip { position: absolute; top: -9px; right: -9px; width: 24px; height: 24px;
@@ -846,9 +868,27 @@ class HaSharePanel extends LitElement {
     .pv-layout-compact .pv-icon { width: 34px; height: 34px; border-radius: 11px; font-size: 16px; }
     .pv-layout-compact .pv-name { font-size: 13px; }
     .pv-layout-compact .pv-sub, .pv-layout-compact .pv-attrs { display: none; }
-    .pv-layout-compact .pv-card.sp2,
-    .pv-layout-compact .pv-card.spfull,
-    .pv-layout-compact .pv-card:has(.pv-ctl) { grid-column: 1 / -1; }
+    .pv-layout-compact.pv-cols-auto .pv-card.sp2,
+    .pv-layout-compact.pv-cols-auto .pv-card.spfull,
+    .pv-layout-compact.pv-cols-auto .pv-card:has(.pv-ctl) { grid-column: 1 / -1; }
+
+    /* 每行列数：管理员明确指定时，优先于布局的自适应列数 */
+    .pv.pv-cols-1 .pv-grid { grid-template-columns: 1fr; }
+    .pv.pv-cols-1 .pv-card.sp2, .pv.pv-cols-1 .pv-card.spfull { grid-column: auto; }
+    .pv.pv-cols-2 .pv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .pv.pv-cols-2 .pv-card { padding: 12px; }
+    .pv.pv-cols-2 .pv-icon { width: 36px; height: 36px; border-radius: 11px; font-size: 17px; }
+    .pv.pv-cols-2 .pv-name { font-size: 14px; }
+    .pv.pv-cols-2 .pv-sub, .pv.pv-cols-2 .pv-attrs { display: none; }
+    .pv.pv-cols-2 .pv-card:has(.pv-ctl) { grid-column: auto; }
+    /* 两列时卡片很窄：图标与状态一行，名称独占一行，避免名称被截断 */
+    .pv.pv-cols-2 .pv-card-head { flex-wrap: wrap; row-gap: 6px; }
+    .pv.pv-cols-2 .pv-icon { order: 1; }
+    .pv.pv-cols-2 .pv-right { order: 2; flex-direction: row; align-items: center; margin-left: auto; }
+    .pv.pv-cols-2 .pv-titles { order: 3; flex: 1 1 100%; }
+    .pv.pv-cols-2 .pv-name { white-space: normal; overflow: hidden; text-overflow: clip;
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+      overflow-wrap: anywhere; line-height: 1.35; }
 
     .dzn-side { position: sticky; top: 12px; }
     .side-card { background: var(--hs-card); border: 1px solid var(--hs-line);
@@ -860,6 +900,18 @@ class HaSharePanel extends LitElement {
       cursor: pointer; font-family: inherit; white-space: nowrap; }
     .seg button.on { background: var(--hs-card); color: var(--hs-text);
       box-shadow: 0 1px 3px rgba(16, 24, 40, .14); }
+    .opt-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+      border: 1px solid var(--hs-line); border-radius: 12px; background: var(--hs-bg); }
+    .opt-txt { flex: 1; min-width: 0; font-size: 13px; }
+    .switch { position: relative; width: 46px; height: 28px; flex: none; cursor: pointer; }
+    .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .switch .knob { position: absolute; inset: 0; border-radius: 999px; background: var(--hs-bg);
+      border: 1px solid var(--hs-line); transition: background .18s, border-color .18s; }
+    .switch .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px;
+      height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+      transition: transform .18s; }
+    .switch input:checked + .knob { background: var(--hs-primary); border-color: transparent; }
+    .switch input:checked + .knob::after { transform: translateX(18px); }
     .dzn-color { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
     .dzn-color-lbl { flex: 1; font-size: 12.5px; color: var(--hs-muted); }
     .dzn-color .mono { font-size: 11px; color: var(--hs-muted); min-width: 52px; text-align: right; }
@@ -974,12 +1026,26 @@ class HaSharePanel extends LitElement {
   }
 
   /* ---------- 编辑表单 ---------- */
+  /** 编辑 / UI 编辑共用的页头：返回列表 + 两个顶部页签 */
+  _renderFormHeader(title) {
+    return html`
+      <div class="back"><button class="btn small"
+        @click=${() => { this._draft = null; this._view = "list"; }}>← 返回列表</button></div>
+      <h1>${title}</h1>
+      <div class="tabs">
+        <button class="tab ${this._view === "edit" ? "active" : ""}"
+          @click=${() => { this._view = "edit"; }}>分享编辑</button>
+        <button class="tab ${this._view === "design" ? "active" : ""}"
+          @click=${() => this._openDesign()}>UI 编辑</button>
+      </div>
+    `;
+  }
+
   _renderEdit() {
     const d = this._draft;
     if (!d) return html``;
     return html`
-      <div class="back"><button class="btn small" @click=${() => { this._draft = null; this._view = "list"; }}>← 返回列表</button></div>
-      <h1>${d.id ? "编辑分享" : "新建分享"}</h1>
+      ${this._renderFormHeader(d.id ? "编辑分享" : "新建分享")}
 
       <div class="card">
         <label class="f">分享名称 *</label>
@@ -1027,7 +1093,7 @@ class HaSharePanel extends LitElement {
                       <span class="drag-handle" title="拖动排序" @pointerdown=${(ev) => this._dragStart(ev, i)}>⠿</span>
                     </td>
                     <td class="ent-cell">
-                      <div class="ent-name">${this._iconTpl(e.entity_id, e.icon)}<span>${e.name}</span></div>
+                      <div class="ent-name">${this._iconTpl(e.entity_id, e.icon)}<span>${this._dispName(e)}</span></div>
                       <div class="ent-eid mono">${e.entity_id}</div>
                       ${e.remaining != null ? html`<div class="rem">剩余 ${e.remaining} 次</div>` : ""}
                     </td>
@@ -1153,17 +1219,16 @@ class HaSharePanel extends LitElement {
       </div>
 
       <div class="card">
-        <label class="f" style="margin-top:0">访客页面外观</label>
+        <label class="f" style="margin-top:0">访客页面外观（在顶部「UI 编辑」里调整）</label>
         <div class="dzn-sum">
           <span class="st st-gray">${d.ui.theme === "dark" ? "深色" : "浅色"}</span>
           <span class="st st-gray">${LAYOUT_LABEL[d.ui.layout || "grid"] || "分区网格"}</span>
+          <span class="st st-gray">${COLUMN_LABEL[d.ui.columns || "auto"]}</span>
           <span class="st st-gray">${SIZE_LABEL[d.ui.card_size || "m"]}</span>
           <span class="st st-gray">${STYLE_LABEL[d.ui.card_style || "solid"]}</span>
           <span class="st st-gray">圆角 ${d.ui.card_radius != null ? d.ui.card_radius : 20}px</span>
         </div>
-        <button class="btn primary" style="width:100%;margin-top:12px"
-          @click=${() => this._openDesign()}>🎨 打开可视化设计器</button>
-        <div class="hint">在设计器里可以边看预览边调整：点击卡片改名称 / 图标 / 分区 / 宽度 / 权限，拖动卡片左上角调整顺序，右侧统一设置主题、布局、尺寸、圆角与配色。</div>
+        <div class="hint">UI 编辑里可以边看预览边改：点击卡片调名称 / 图标 / 分区 / 宽度 / 权限，拖动调整顺序，右侧统一设置主题、列数、尺寸与配色。</div>
       </div>
 
       <div class="row save-bar">
@@ -1259,6 +1324,7 @@ class HaSharePanel extends LitElement {
     const cls = [
       "pv", `pv-style-${ui.card_style || "solid"}`, `pv-layout-${ui.layout || "grid"}`,
       this._pvWide ? "" : "narrow",
+      `pv-cols-${ui.columns || "auto"}`,
       ui.show_ids === false ? "hide-ids" : "",
     ].filter(Boolean).join(" ");
     return html`
@@ -1282,7 +1348,8 @@ class HaSharePanel extends LitElement {
     const st = this.hass && this.hass.states && this.hass.states[e.entity_id];
     const available = !st || st.state !== "unavailable";
     const stateText = !st ? "—" : (st.state === "unavailable" ? "不可用" : esc(st.state));
-    const chipCls = !available ? "bad" : (["on", "open", "playing", "home"].includes(stateText) ? "on" : "");
+    const chipCls = !available ? "bad"
+      : (["on", "open", "playing", "home", "unlocked"].includes(stateText) ? "on" : "");
     const span = Number(e.span) || 1;
     const spanCls = span >= 3 ? " spfull" : span === 2 ? " sp2" : "";
     const attrs = this._pvAttrs(e);
@@ -1295,7 +1362,7 @@ class HaSharePanel extends LitElement {
         <div class="pv-card-head">
           <span class="pv-icon">${this._pvIcon(e)}</span>
           <div class="pv-titles">
-            <div class="pv-name">${e.name || e.entity_id}</div>
+            <div class="pv-name">${this._dispName(e)}</div>
             <div class="pv-sub">${e.entity_id}</div>
           </div>
           <div class="pv-right">
@@ -1303,12 +1370,7 @@ class HaSharePanel extends LitElement {
             ${limitText ? html`<span class="pv-badge">${limitText}</span>` : ""}
           </div>
         </div>
-        ${e.mode === "control" ? html`
-          <div class="pv-ctl">
-            <span>开</span><span>关</span>
-            ${["light", "cover", "climate", "media_player", "fan"].includes(domainOf(e.entity_id))
-              ? html`<span class="wide">调节</span>` : ""}
-          </div>` : ""}
+        ${e.mode === "control" ? this._pvControls(e) : ""}
         ${attrs.length ? html`
           <div class="pv-attrs">${attrs.map(([k, v]) => html`<span class="pv-attr">${k} <b>${v}</b></span>`)}</div>` : ""}
         <span class="pv-grip" title="拖动排序" @pointerdown=${(ev) => this._dragStart(ev, i)}>⠿</span>
@@ -1316,12 +1378,55 @@ class HaSharePanel extends LitElement {
     `;
   }
 
+  /** 预览里的控件缩略：按实体域显示真实会出现的按钮，并用颜色标出当前状态 */
+  _pvControls(e) {
+    const st = this.hass && this.hass.states && this.hass.states[e.entity_id];
+    const state = st ? st.state : "";
+    const domain = domainOf(e.entity_id);
+    const on = state === "on";
+    const mk = (label, cls) => html`<span class="pv-btn ${cls || ""}">${label}</span>`;
+    let inner;
+    if (domain === "button" || domain === "input_button") {
+      inner = [mk("执行", "act")];
+    } else if (domain === "scene") {
+      inner = [mk("应用场景", "act")];
+    } else if (domain === "script" || domain === "automation") {
+      inner = [mk("运行", "act")];
+    } else if (domain === "lock") {
+      const locked = state === "locked";
+      inner = [
+        mk(locked ? "已上锁" : "上锁", locked ? "ok current" : ""),
+        mk(locked ? "解锁" : "已解锁", locked ? "" : "warn current"),
+      ];
+    } else if (domain === "cover" || domain === "valve") {
+      const open = state === "open" || state === "opening";
+      const closed = state === "closed" || state === "closing";
+      inner = [
+        mk("打开", open ? "ok current" : ""),
+        mk("停止"),
+        mk("关闭", closed ? "ok current" : ""),
+      ];
+    } else if (domain === "media_player") {
+      inner = [mk("⏮"), mk("▶", "act"), mk("⏭")];
+    } else if (domain === "vacuum") {
+      inner = [mk("启动", "act"), mk("暂停"), mk("回充")];
+    } else if (domain === "climate") {
+      inner = [mk("模式"), mk("温度", "act")];
+    } else if (domain === "fan" || domain === "humidifier") {
+      inner = [mk("开", on ? "act current" : ""), mk("关", on ? "" : "act current"), mk("调节")];
+    } else {
+      // light / switch / input_boolean / siren 等开关类
+      inner = [mk("开", on ? "act current" : ""), mk("关", on ? "" : "act current")];
+      if (["light", "switch"].includes(domain)) inner.push(mk("调节"));
+    }
+    return html`<div class="pv-ctl">${inner}</div>`;
+  }
+
   _renderDesign() {
     const d = this._draft;
     if (!d) return html``;
     return html`
-      <div class="back"><button class="btn small" @click=${() => { this._view = "edit"; }}>← 返回表单</button></div>
-      <h1>🎨 页面设计器</h1>
+      ${this._renderFormHeader("页面设计")}
       <p class="sub">左侧是访客页实时预览：点击卡片在右侧编辑，拖动卡片右上角 ⠿ 调整顺序。</p>
       <datalist id="hs-sections">
         ${[...new Set(d.entities.map((x) => x.section).filter(Boolean))].map((s) => html`<option value=${s}></option>`)}
@@ -1348,7 +1453,7 @@ class HaSharePanel extends LitElement {
         </div>
       </div>
       <div class="row save-bar">
-        <button class="btn" @click=${() => { this._view = "edit"; }}>返回表单</button>
+        <button class="btn" @click=${() => { this._draft = null; this._view = "list"; }}>取消</button>
         <button class="btn primary" ?disabled=${this._busy} @click=${() => this._saveShare()}>
           ${this._busy ? "保存中…" : "保存并生成链接"}
         </button>
@@ -1389,6 +1494,13 @@ class HaSharePanel extends LitElement {
         [["grid", "分区网格"], ["cards", "单列大卡"], ["compact", "紧凑"]],
         (v) => { ui.layout = v; this.requestUpdate(); })}
 
+      <label class="f">每行列数</label>
+      ${this._seg(ui.columns || "auto", [["auto", "自适应"], ["1", "1 列"], ["2", "2 列"]],
+        (v) => { ui.columns = v; this.requestUpdate(); })}
+      <div class="hint" style="margin-top:6px">
+        自适应：手机上控制卡片整行、只读小卡两列；选「2 列」可一行放两张卡片（卡片会自动收紧）。
+      </div>
+
       <label class="f">卡片尺寸</label>
       ${this._seg(ui.card_size || "m", [["s", "小"], ["m", "中"], ["l", "大"]],
         (v) => { ui.card_size = v; this.requestUpdate(); })}
@@ -1403,17 +1515,23 @@ class HaSharePanel extends LitElement {
         .value=${String(ui.card_radius != null ? ui.card_radius : 20)}
         @input=${(e) => { ui.card_radius = parseInt(e.target.value, 10) || 0; this.requestUpdate(); }} />
 
+      <div class="opt-row" style="margin-top:14px">
+        <div class="opt-txt">
+          <b>显示实体 ID</b>
+          <div class="hint" style="margin-top:2px">卡片副标题显示 button.xxx 之类的实体 ID</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" .checked=${ui.show_ids !== false}
+            @change=${(e) => { ui.show_ids = e.target.checked; this.requestUpdate(); }} />
+          <span class="knob"></span>
+        </label>
+      </div>
+
       <label class="f">配色</label>
       ${this._dznColor(ui, "page_bg", "页面背景", t.dark ? "#0c1117" : "#f4f6fb")}
       ${this._dznColor(ui, "card_bg", "卡片背景", t.dark ? "#151c25" : "#ffffff")}
       ${this._dznColor(ui, "text_color", "正文文字", t.dark ? "#e9edf4" : "#101828")}
       ${this._dznColor(ui, "accent", "强调色", t.dark ? "#7b9bff" : "#3f6bf5")}
-
-      <label class="attr-cfg-row" style="margin-top:14px">
-        <input type="checkbox" class="cb" .checked=${ui.show_ids !== false}
-          @change=${(e) => { ui.show_ids = e.target.checked; this.requestUpdate(); }} />
-        <span>显示实体 ID（卡片副标题）</span>
-      </label>
 
       <label class="f">页面标题（留空用分享名称）</label>
       <input type="text" .value=${ui.title || ""}
@@ -1439,20 +1557,20 @@ class HaSharePanel extends LitElement {
             <button class="dzn-pick-row ${this._sel === idx ? "on" : ""}"
               @click=${() => { this._sel = idx; }}>
               <span class="ic">${this._pvIcon(x)}</span>
-              <span>${x.name || x.entity_id}</span>
+              <span>${this._dispName(x)}</span>
             </button>`)}
         </div>`;
     }
     return html`
       <div class="dzn-card-head">
         <span class="ic">${this._pvIcon(e)}</span>
-        <b>${e.name || e.entity_id}</b>
+        <b>${this._dispName(e)}</b>
         <span class="mono">${i + 1}/${d.entities.length}</span>
       </div>
       <div class="mono" style="font-size:11px;color:var(--hs-muted);word-break:break-all">${e.entity_id}</div>
 
       <label class="f">显示名称</label>
-      <input type="text" .value=${e.name || ""}
+      <input type="text" .value=${this._dispName(e)}
         @input=${(ev) => { e.name = ev.target.value; this.requestUpdate(); }} />
 
       <label class="f">图标（emoji 或 mdi:xxx，留空用实体默认）</label>

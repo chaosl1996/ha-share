@@ -104,6 +104,11 @@ body{background-color:var(--page-bg);
   background-image:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent),#ffffff 24%));
   box-shadow:0 8px 20px -12px var(--accent)}
 .btn.ghost-danger{color:var(--danger);border-color:transparent;background:var(--danger-weak)}
+/* 状态按钮：表示设备当前所处状态（如门锁已上锁 / 已解锁） */
+.btn.state-ok{color:var(--ok);background:var(--ok-weak);border-color:transparent;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 30%,transparent)}
+.btn.state-warn{color:#b8790d;background:rgba(240,160,20,.16);border-color:transparent;
+  box-shadow:inset 0 0 0 1px rgba(240,160,20,.34)}
 .btn.block{width:100%;flex:none}
 .btn-row{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}
 .btn-row .btn{flex:1 1 auto;min-width:78px}
@@ -236,6 +241,31 @@ body.layout-compact .card:has(.state-line){grid-column:1/-1}
 @media (max-width:360px){
   .sec-grid{grid-template-columns:1fr}
   .span-2{grid-column:1/-1}
+}
+/* 每行列数（管理员在 UI 编辑里指定，覆盖上面的自适应规则） */
+body.cols-1 .sec-grid{grid-template-columns:1fr}
+body.cols-1 .span-2,
+body.cols-1 .span-full{grid-column:auto}
+body.cols-2 .sec-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.cols-2 .sec-grid .card:has(.controls){grid-column:auto}
+/* 双列时卡片与控件同步缩小，否则两列放不下 */
+@media (max-width:759px){
+  body.cols-2 .card{padding:12px 12px}
+  body.cols-2 .card-icon{width:36px;height:36px;border-radius:11px;font-size:17px;order:1}
+  body.cols-2 .card-sub,
+  body.cols-2 .attrs{display:none}
+  /* 两列很窄：图标与状态一行，名称独占一行，避免名称被截断 */
+  body.cols-2 .card-head{flex-wrap:wrap;row-gap:6px}
+  body.cols-2 .card-right{order:2;flex-direction:row;align-items:center;margin-left:auto}
+  body.cols-2 .card-title{order:3;flex:1 1 100%}
+  body.cols-2 .card-name{font-size:14px;white-space:normal;display:-webkit-box;
+    -webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+    overflow-wrap:anywhere;line-height:1.35}
+  body.cols-2 .chip{max-width:84px}
+  body.cols-2 .btn{min-height:38px;padding:8px 9px;font-size:13px;border-radius:11px}
+  body.cols-2 .btn-row{gap:6px}
+  body.cols-2 .ctl-row{margin-top:10px}
+  body.cols-2 .state-line{font-size:12.5px;padding:8px 10px}
 }
 
 /* ================= 卡片尺寸 / 风格 / 实体 ID 开关 ================= */
@@ -778,6 +808,8 @@ body{-webkit-tap-highlight-color:transparent}
     document.body.classList.toggle("style-glass", ui.card_style === "glass");
     document.body.classList.remove("size-s", "size-m", "size-l");
     document.body.classList.add("size-" + (ui.card_size || "m"));
+    document.body.classList.toggle("cols-1", ui.columns === "1");
+    document.body.classList.toggle("cols-2", ui.columns === "2");
     if (ui.card_radius != null) style.setProperty("--radius", Number(ui.card_radius) + "px");
     if (ui.page_bg) style.setProperty("--page-bg", ui.page_bg);
     if (ui.card_bg) style.setProperty("--card-bg", ui.card_bg);
@@ -1121,11 +1153,12 @@ body{-webkit-tap-highlight-color:transparent}
     },
 
     lock(entity, wrap) {
+      const locked = entity.state === "locked";
       const row = btnRow();
-      row.appendChild(btn("🔒 上锁", "primary", () =>
+      row.appendChild(btn(locked ? "🔒 已上锁" : "🔒 上锁", locked ? "state-ok" : "", () =>
         showConfirm("确认上锁", "确定要上锁「" + (entity.name || entity.entity_id) + "」吗？", "上锁",
           () => callService(entity, "lock"))));
-      row.appendChild(btn("🔓 解锁", "", () =>
+      row.appendChild(btn(locked ? "🔓 解锁" : "🔓 已解锁", locked ? "" : "state-warn", () =>
         showConfirm("确认解锁", "确定要解锁「" + (entity.name || entity.entity_id) + "」吗？", "解锁",
           () => callService(entity, "unlock"))));
       wrap.appendChild(row);
@@ -1133,10 +1166,12 @@ body{-webkit-tap-highlight-color:transparent}
 
     cover(entity, wrap) {
       const a = entity.attributes || {};
+      const open = entity.state === "open" || entity.state === "opening";
+      const closed = entity.state === "closed" || entity.state === "closing";
       const row = btnRow();
-      row.appendChild(btn("打开", "", () => callService(entity, "open_cover")));
+      row.appendChild(btn("打开", open ? "state-ok" : "", () => callService(entity, "open_cover")));
       row.appendChild(btn("停止", "", () => callService(entity, "stop_cover")));
-      row.appendChild(btn("关闭", "", () => callService(entity, "close_cover")));
+      row.appendChild(btn("关闭", closed ? "state-ok" : "", () => callService(entity, "close_cover")));
       wrap.appendChild(row);
       if (a.current_position != null) {
         wrap.appendChild(sliderRow("位置", a.current_position, 0, 100, 1, (v) => v + "%",

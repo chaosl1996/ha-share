@@ -51,6 +51,7 @@ from .const import (
     UI_CARD_RADIUS,
     UI_CARD_SIZE,
     UI_CARD_STYLE,
+    UI_COLUMNS,
     UI_FOOTER,
     UI_LAYOUT,
     UI_PAGE_BG,
@@ -67,6 +68,7 @@ _THEMES = ("light", "dark")
 _LAYOUTS = ("grid", "cards", "compact")
 _CARD_SIZES = ("s", "m", "l")
 _CARD_STYLES = ("solid", "outline", "glass")
+_COLUMNS = ("auto", "1", "2")
 
 
 def _clamp_int(value: Any, default: int, lo: int, hi: int) -> int:
@@ -127,6 +129,9 @@ def normalize_ui(data: dict | None) -> dict:
     card_style = data.get(UI_CARD_STYLE, "solid")
     if card_style not in _CARD_STYLES:
         card_style = "solid"
+    columns = str(data.get(UI_COLUMNS) or "auto")
+    if columns not in _COLUMNS:
+        columns = "auto"
     ui = {
         UI_THEME: theme,
         UI_LAYOUT: layout,
@@ -140,6 +145,7 @@ def normalize_ui(data: dict | None) -> dict:
         UI_CARD_STYLE: card_style,
         UI_CARD_RADIUS: _clamp_int(data.get(UI_CARD_RADIUS), 20, 0, 32),
         UI_SHOW_IDS: bool(data.get(UI_SHOW_IDS, True)),
+        UI_COLUMNS: columns,
     }
     return ui
 

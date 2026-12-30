@@ -97,6 +97,7 @@ UI_CARD_SIZE = "card_size"
 UI_CARD_RADIUS = "card_radius"
 UI_CARD_STYLE = "card_style"
 UI_PAGE_BG = "page_bg"
+UI_COLUMNS = "columns"
 
 DEFAULT_UI = {
     UI_THEME: "light",
@@ -111,6 +112,7 @@ DEFAULT_UI = {
     UI_CARD_RADIUS: 20,
     UI_CARD_STYLE: "solid",
     UI_PAGE_BG: "",
+    UI_COLUMNS: "auto",
 }
 
 # ---------------------------------------------------------------------------
