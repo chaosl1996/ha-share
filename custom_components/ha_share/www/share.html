@@ -338,7 +338,7 @@ body{-webkit-tap-highlight-color:transparent}
   }
 
   /* ============================== 词表 ============================== */
-  // 域 → emoji 图标（mdi 字体无法离线加载，统一用 emoji）
+  // 域 → emoji（实体没有可用图标时的兜底）
   const EMOJI = {
     light: "💡", switch: "🔌", lock: "🔒", cover: "🪟", climate: "🌡️",
     media_player: "🔊", fan: "🌀", sensor: "📟", binary_sensor: "🔎",
@@ -350,9 +350,79 @@ body{-webkit-tap-highlight-color:transparent}
     device_tracker: "📍", update: "⬆️", todo: "📝", calendar: "📅",
     air_quality: "🌫️", sun: "☀️", moon: "🌙",
   };
+
+  // mdi 图标名 → emoji：让访客页尽量贴近实体自身图标
+  const MDI_EMOJI = {
+    "car": "🚗", "car-door": "🚪", "car-door-lock": "🔐", "car-door-lock-open": "🔓",
+    "car-key": "🔑", "car-roof": "🪟", "car-windshield": "🪟", "car-light-dimmed": "💡",
+    "car-light-high": "🔆", "car-light-fog": "🌫️", "car-seat": "💺", "car-seat-heater": "🔥",
+    "car-defrost-front": "❄️", "car-defrost-rear": "❄️", "car-traction-control": "🛞",
+    "car-battery": "🔋", "car-brake-alert": "🛑", "car-settings": "⚙️", "car-info": "ℹ️",
+    "air-conditioner": "❄️", "air-filter": "💨", "engine": "⚙️", "engine-outline": "⚙️",
+    "gas-station": "⛽", "ev-station": "🔌", "speedometer": "🏁", "steering": "🛞", "tire": "🛞",
+    "alarm-light": "🚨", "alarm-light-outline": "🚨", "horn": "📢",
+    "lightbulb": "💡", "lightbulb-on": "💡", "lightbulb-outline": "💡", "ceiling-light": "💡",
+    "floor-lamp": "💡", "desk-lamp": "💡", "lamp": "💡", "string-lights": "✨", "led-strip": "🌈",
+    "light-switch": "🔘", "spotlight": "🔦",
+    "power-socket": "🔌", "power-plug": "🔌", "power-plug-outline": "🔌",
+    "toggle-switch": "🔘", "toggle-switch-off": "🔘", "gesture-tap-button": "🔘",
+    "radiobox-marked": "🔘", "button": "🔘",
+    "fan": "🌀", "ceiling-fan": "🌀", "air-humidifier": "💨", "air-purifier": "💨",
+    "radiator": "♨️", "fireplace": "🔥", "thermometer": "🌡️", "water-percent": "💧",
+    "water": "💧", "gauge": "📊", "battery": "🔋", "battery-charging": "🔋",
+    "door": "🚪", "door-open": "🚪", "door-closed": "🚪", "garage": "🚪", "garage-variant": "🚪",
+    "gate": "🚪", "window-open": "🪟", "window-closed": "🪟", "window-closed-variant": "🪟",
+    "blinds": "🪟", "blinds-open": "🪟", "curtains": "🪟", "curtains-closed": "🪟",
+    "roller-shade": "🪟", "window-shutter": "🪟",
+    "lock": "🔐", "lock-open": "🔓", "lock-smart": "🔐", "key": "🔑", "key-variant": "🔑",
+    "shield": "🛡️", "shield-home": "🛡️", "shield-lock": "🛡️", "cctv": "📷", "camera": "📷",
+    "doorbell": "🔔", "motion-sensor": "🚶", "motion-sensor-off": "🚶", "smoke-detector": "🔥",
+    "fire": "🔥", "fire-alert": "🔥", "water-leak": "💦", "flood": "💦",
+    "alerts": "⚠️", "alert": "⚠️", "bell": "🔔", "bell-ring": "🔔",
+    "washing-machine": "🧺", "dishwasher": "🍽️", "fridge": "🧊", "fridge-outline": "🧊",
+    "stove": "🍳", "microwave": "🍳", "kettle": "🫖", "coffee-maker": "☕",
+    "robot-vacuum": "🤖", "vacuum": "🤖", "broom": "🧹", "trash-can": "🗑️",
+    "shower": "🚿", "bathtub": "🛁", "water-boiler": "🚿", "water-pump": "🚿",
+    "toilet": "🚽", "faucet": "🚰", "pool": "🏊", "sprinkler": "🌱", "watering-can": "🌱",
+    "sofa": "🛋️", "bed": "🛏️", "silverware-fork-knife": "🍽️",
+    "television": "📺", "monitor": "🖥️", "speaker": "🔊", "volume-high": "🔊",
+    "music": "🎵", "radio": "📻", "cast": "📡", "play": "▶️", "pause": "⏸️",
+    "stop": "⏹️", "skip-next": "⏭️", "skip-previous": "⏮️",
+    "router": "📶", "wifi": "📶", "access-point": "📶", "signal": "📶",
+    "nas": "🗄️", "harddisk": "💾", "server": "🗄️", "printer": "🖨️",
+    "phone": "📱", "cellphone": "📱", "laptop": "💻", "desktop-tower-monitor": "🖥️",
+    "weather-sunny": "☀️", "weather-night": "🌙", "weather-partly-cloudy": "⛅",
+    "weather-cloudy": "☁️", "weather-rainy": "🌧️", "weather-pouring": "🌧️",
+    "weather-snowy": "❄️", "weather-windy": "🌬️", "weather-fog": "🌫️",
+    "white-balance-sunny": "☀️", "moon-waning-crescent": "🌙", "umbrella": "☂️", "snowflake": "❄️",
+    "home": "🏠", "home-outline": "🏠", "office-building": "🏢", "account": "👤",
+    "account-multiple": "👥", "calendar": "📅", "clock": "⏱️", "timer": "⏱️",
+    "map-marker": "📍", "earth": "🌍", "solar-panel": "☀️", "lightning-bolt": "⚡",
+    "flash": "⚡", "information": "ℹ️", "star": "⭐", "heart": "❤️",
+  };
+  // 前缀兜底：未收录的具体图标按前缀归类
+  const MDI_PREFIX = [
+    ["lightbulb", "💡"], ["weather-", "⛅"], ["car-", "🚗"], ["window", "🪟"], ["door", "🚪"],
+    ["lock", "🔐"], ["battery", "🔋"], ["thermometer", "🌡️"], ["water", "💧"], ["fan", "🌀"],
+    ["curtain", "🪟"], ["blinds", "🪟"], ["shield", "🛡️"], ["camera", "📷"], ["speaker", "🔊"],
+    ["volume", "🔊"], ["music", "🎵"], ["television", "📺"], ["toggle-switch", "🔘"],
+    ["power-", "🔌"], ["home", "🏠"], ["account", "👤"], ["bell", "🔔"], ["alert", "⚠️"],
+  ];
+  function mdiEmoji(name) {
+    if (!name) return "";
+    if (MDI_EMOJI[name]) return MDI_EMOJI[name];
+    for (const [prefix, emoji] of MDI_PREFIX) {
+      if (name.startsWith(prefix)) return emoji;
+    }
+    return "";
+  }
   function iconFor(entity) {
     const raw = entity.icon || "";
     if (raw && !raw.startsWith("mdi:")) return raw; // 管理员自定义 emoji/文字
+    if (raw.startsWith("mdi:")) {
+      const hit = mdiEmoji(raw.slice(4));
+      if (hit) return hit; // 尽量贴近实体自身图标
+    }
     return EMOJI[entity.domain] || "⚡";
   }
 
