@@ -25,6 +25,19 @@ const EVENT_TEXT = {
   call_ok: "控制成功", call_fail: "控制失败", blocked: "被拦截",
 };
 
+const LAYOUT_LABEL = { grid: "分区网格", cards: "单列大卡", compact: "紧凑模式" };
+const SIZE_LABEL = { s: "小卡片", m: "中卡片", l: "大卡片" };
+const STYLE_LABEL = { solid: "实心", outline: "描边", glass: "毛玻璃" };
+const CARD_EMOJI = ["💡", "🔌", "🔒", "🪟", "🌡️", "🔊", "🌀", "📟", "🚪", "🛏️", "🚿", "🤖", "⛅", "📷"];
+
+/** 把 #rrggbb 转成 rgba()，用于生成强调色的弱化底色 */
+const withAlpha = (color, a) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(color || "").trim());
+  if (!m) return color;
+  const n = parseInt(m[1], 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
+
 const fmtTime = (iso) => {
   if (!iso) return "—";
   const d = new Date(iso);
@@ -67,6 +80,9 @@ class HaSharePanel extends LitElement {
     _pwVisible: { state: true },
     _logTotal: { state: true },
     _logFilter: { state: true },
+    _sel: { state: true },
+    _dznTab: { state: true },
+    _pvWide: { state: true },
   };
 
   constructor() {
@@ -89,6 +105,9 @@ class HaSharePanel extends LitElement {
     this._logFilter = { share_id: "", start: "", end: "" };
     this._toastTimer = null;
     this._dragIdx = -1;
+    this._sel = -1;
+    this._dznTab = "global";
+    this._pvWide = false;
   }
 
   firstUpdated() {
@@ -289,7 +308,7 @@ class HaSharePanel extends LitElement {
       const hit = (root && root.elementFromPoint)
         ? root.elementFromPoint(e.clientX, e.clientY)
         : document.elementFromPoint(e.clientX, e.clientY);
-      const tr = hit && hit.closest ? hit.closest("tr[data-idx]") : null;
+      const tr = hit && hit.closest ? hit.closest("[data-idx]") : null;
       if (!tr) return;
       const to = Number(tr.getAttribute("data-idx"));
       if (Number.isNaN(to) || to === this._dragIdx) return;
@@ -373,6 +392,7 @@ class HaSharePanel extends LitElement {
       } catch (e) { /* 未配置 base_url 时仍显示链接信息 */ }
       this._draft = null;
       this._view = "list";
+      this._sel = -1;
       this._qrData = { name: res.share.name, url: qr.url || res.share.url, png: qr.png };
     } catch (err) {
       this._toast("保存失败：" + esc(err), "error");
@@ -546,8 +566,6 @@ class HaSharePanel extends LitElement {
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
     .hint { font-size: 12px; color: var(--hs-muted); margin-top: 6px; line-height: 1.55; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-    .color-row { display: flex; align-items: center; gap: 10px; }
-    .color-row .mono { flex: 1; }
     .notify-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow: auto;
       border: 1px dashed var(--hs-line); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
 
@@ -748,6 +766,129 @@ class HaSharePanel extends LitElement {
 
       table.ltab th, table.ltab td { white-space: nowrap; }
     }
+
+    /* ---------- 可视化设计器：左预览 + 右属性面板 ---------- */
+    .dzn-sum { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dzn { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 16px; align-items: start; }
+    .dzn-preview { background: var(--hs-bg); border: 1px solid var(--hs-line);
+      border-radius: var(--hs-radius); padding: 12px; }
+    .pv-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .pv-bar .lbl { flex: 1; font-size: 12px; font-weight: 600; color: var(--hs-muted); }
+    .pv-frame { margin: 0 auto; width: 100%; max-width: 372px; border-radius: 22px; overflow: hidden;
+      border: 1px solid var(--hs-line); box-shadow: 0 18px 40px -30px rgba(16, 24, 40, .7); }
+    .pv-frame.wide { max-width: 100%; }
+
+    .pv { padding: 14px 13px 22px; min-height: 340px; font-size: 13px;
+      background: var(--pv-page, #f4f6fb); color: var(--pv-text, #101828); }
+    .pv-head { margin: 0 2px 12px; }
+    .pv-h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em;
+      line-height: 1.3; word-break: break-word; }
+    .pv-desc { margin: 5px 0 0; font-size: 11.5px; color: var(--pv-muted);
+      line-height: 1.6; white-space: pre-wrap; }
+    .pv-sec { margin-bottom: 14px; }
+    .pv-sec-head { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 8px; }
+    .pv-sec-head span { font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--pv-muted); }
+    .pv-sec-head b { font-size: 11px; font-weight: 600; color: var(--pv-muted); opacity: .7; }
+    .pv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .pv-card { position: relative; background: var(--pv-card, #fff); border: 1px solid var(--pv-line);
+      border-radius: var(--pv-radius, 20px); padding: var(--pv-pad, 15px 17px); cursor: pointer;
+      transition: box-shadow .15s, outline-color .15s; }
+    .pv-card:hover { box-shadow: 0 6px 18px -12px rgba(16, 24, 40, .5); }
+    .pv-card.sel { outline: 2px solid var(--hs-primary); outline-offset: 1px; }
+    .pv-card.sp2 { grid-column: span 2; }
+    .pv-card.spfull { grid-column: 1 / -1; }
+    /* 与访客页保持一致：手机宽度下带控制按钮的卡片独占整行 */
+    .pv.narrow .pv-card:has(.pv-ctl) { grid-column: 1 / -1; }
+    .pv-card-head { display: flex; align-items: center; gap: 9px; }
+    .pv-icon { flex: none; width: var(--pv-icon, 46px); height: var(--pv-icon, 46px); border-radius: 13px;
+      display: flex; align-items: center; justify-content: center; font-size: 19px; line-height: 1;
+      background: var(--pv-chip); overflow: hidden; }
+    .pv-titles { flex: 1; min-width: 0; }
+    .pv-name { font-weight: 650; font-size: var(--pv-name, 15.5px); letter-spacing: -.01em;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pv-sub { margin-top: 2px; font-size: 10.5px; color: var(--pv-muted); overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; }
+    .pv.hide-ids .pv-sub { display: none; }
+    .pv-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+    .pv-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--pv-chip);
+      color: var(--pv-muted); max-width: 118px; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; }
+    .pv-chip.on { background: var(--pv-accent-weak); color: var(--pv-accent); }
+    .pv-chip.bad { background: rgba(220, 47, 59, .12); color: #dc2f3b; }
+    .pv-badge { font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--pv-line); color: var(--pv-muted); white-space: nowrap; }
+    .pv-attrs { display: flex; flex-wrap: wrap; gap: 5px 6px; margin-top: 9px; padding-top: 9px;
+      border-top: 1px solid var(--pv-line); font-size: 10.5px; color: var(--pv-muted); }
+    .pv-attr { background: var(--pv-chip); border-radius: 7px; padding: 3px 7px; max-width: 100%;
+      white-space: normal; overflow-wrap: anywhere; }
+    .pv-attr b { color: var(--pv-text); font-weight: 600; }
+    .pv-ctl { display: flex; gap: 6px; margin-top: 9px; }
+    .pv-ctl > span { flex: 1; text-align: center; font-size: 11.5px; font-weight: 600;
+      padding: 6px 0; border-radius: 9px; background: var(--pv-chip); color: var(--pv-text); }
+    .pv-ctl > span.wide { flex: 1.6; }
+    .pv-foot { margin-top: 16px; text-align: center; font-size: 11px;
+      color: var(--pv-muted); line-height: 1.6; }
+    .pv-grip { position: absolute; top: -9px; right: -9px; width: 24px; height: 24px;
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: var(--pv-muted); background: var(--pv-card);
+      border: 1px solid var(--pv-line); box-shadow: 0 2px 6px rgba(16, 24, 40, .18);
+      opacity: 0; cursor: grab; touch-action: none; user-select: none;
+      -webkit-user-select: none; transition: opacity .12s; }
+    .pv-card:hover .pv-grip, .pv-card.sel .pv-grip { opacity: 1; }
+    .pv-style-outline .pv-card { background: transparent; box-shadow: none;
+      border-color: color-mix(in srgb, var(--pv-text) 18%, transparent); }
+    .pv-style-glass .pv-card { background: color-mix(in srgb, var(--pv-card) 68%, transparent);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    .pv-layout-cards .pv-grid { grid-template-columns: 1fr; }
+    .pv-layout-cards .pv-card.sp2, .pv-layout-cards .pv-card.spfull { grid-column: auto; }
+    .pv-layout-compact .pv-card { padding: 10px 11px; }
+    .pv-layout-compact .pv-icon { width: 34px; height: 34px; border-radius: 11px; font-size: 16px; }
+    .pv-layout-compact .pv-name { font-size: 13px; }
+    .pv-layout-compact .pv-sub, .pv-layout-compact .pv-attrs { display: none; }
+    .pv-layout-compact .pv-card.sp2,
+    .pv-layout-compact .pv-card.spfull,
+    .pv-layout-compact .pv-card:has(.pv-ctl) { grid-column: 1 / -1; }
+
+    .dzn-side { position: sticky; top: 12px; }
+    .side-card { background: var(--hs-card); border: 1px solid var(--hs-line);
+      border-radius: var(--hs-radius); box-shadow: var(--hs-shadow); padding: 16px; }
+    .seg { display: flex; gap: 4px; padding: 4px; background: var(--hs-bg);
+      border: 1px solid var(--hs-line); border-radius: 11px; }
+    .seg button { flex: 1; appearance: none; border: none; background: none; border-radius: 8px;
+      padding: 7px 4px; font-size: 12.5px; font-weight: 600; color: var(--hs-muted);
+      cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .seg button.on { background: var(--hs-card); color: var(--hs-text);
+      box-shadow: 0 1px 3px rgba(16, 24, 40, .14); }
+    .dzn-color { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .dzn-color-lbl { flex: 1; font-size: 12.5px; color: var(--hs-muted); }
+    .dzn-color .mono { font-size: 11px; color: var(--hs-muted); min-width: 52px; text-align: right; }
+    .dzn-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14px; }
+    .dzn-card-head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; }
+    .dzn-card-head .mono { font-size: 11px; color: var(--hs-muted); }
+    .emoji-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .emoji-btn { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--hs-line);
+      background: var(--hs-bg); font-size: 16px; cursor: pointer; padding: 0; line-height: 1; }
+    .emoji-btn:hover { border-color: var(--hs-primary); }
+    .dzn-pick { display: flex; flex-direction: column; gap: 6px; margin-top: 10px;
+      max-height: 420px; overflow: auto; }
+    .dzn-pick-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border-radius: 10px; border: 1px solid var(--hs-line); background: var(--hs-bg);
+      cursor: pointer; font-size: 13px; text-align: left; font-family: inherit; color: var(--hs-text); }
+    .dzn-pick-row.on { border-color: var(--hs-primary); }
+    .dzn-pick-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    input[type=range].dzn-range { width: 100%; accent-color: var(--hs-primary); }
+
+    @media (max-width: 920px) {
+      .dzn { grid-template-columns: 1fr; }
+      .dzn-side { position: static; }
+      .pv-frame { max-width: 100%; }
+    }
+    @media (pointer: coarse) {
+      .emoji-btn { width: 38px; height: 38px; font-size: 18px; }
+      .seg button { padding: 10px 4px; }
+    }
   `;
 
   /* ============================== 渲染 ============================== */
@@ -755,7 +896,9 @@ class HaSharePanel extends LitElement {
     if (!this.hass) return html`<div class="wrap"><div class="empty">正在加载…</div></div>`;
     return html`
       <div class="wrap">
-        ${this._view === "edit" ? this._renderEdit() : this._renderTabs()}
+        ${this._view === "edit" ? this._renderEdit()
+          : this._view === "design" ? this._renderDesign()
+          : this._renderTabs()}
         ${this._view === "list" ? this._renderList() : ""}
         ${this._view === "logs" ? this._renderLogs() : ""}
         ${this._view === "settings" ? this._renderSettings() : ""}
@@ -1010,75 +1153,17 @@ class HaSharePanel extends LitElement {
       </div>
 
       <div class="card">
-        <label class="f">访客页面 UI 自定义</label>
-        <div class="grid2">
-          <div>
-            <label class="f">主题</label>
-            <select .value=${d.ui.theme} @change=${(e) => { d.ui.theme = e.target.value; this.requestUpdate(); }}>
-              <option value="light">浅色</option>
-              <option value="dark">深色</option>
-            </select>
-          </div>
-          <div>
-            <label class="f">页面标题（留空用分享名称）</label>
-            <input type="text" .value=${d.ui.title} @input=${(e) => { d.ui.title = e.target.value; }} />
-          </div>
+        <label class="f" style="margin-top:0">访客页面外观</label>
+        <div class="dzn-sum">
+          <span class="st st-gray">${d.ui.theme === "dark" ? "深色" : "浅色"}</span>
+          <span class="st st-gray">${LAYOUT_LABEL[d.ui.layout || "grid"] || "分区网格"}</span>
+          <span class="st st-gray">${SIZE_LABEL[d.ui.card_size || "m"]}</span>
+          <span class="st st-gray">${STYLE_LABEL[d.ui.card_style || "solid"]}</span>
+          <span class="st st-gray">圆角 ${d.ui.card_radius != null ? d.ui.card_radius : 20}px</span>
         </div>
-        <label class="f">卡片布局</label>
-        <select .value=${d.ui.layout || "grid"} @change=${(e) => { d.ui.layout = e.target.value; this.requestUpdate(); }}>
-          <option value="grid">分区网格（类 Lovelace，按分区 + 列宽排列）</option>
-          <option value="cards">单列大卡片</option>
-          <option value="compact">紧凑模式（隐藏次要信息）</option>
-        </select>
-        <div class="hint">分区名在下方实体表格的「分区」列填写，同名实体归入同一分区；宽度可选 1 列 / 2 列 / 整行。</div>
-        <div class="grid2">
-          <div>
-            <label class="f">卡片尺寸</label>
-            <select .value=${d.ui.card_size || "m"} @change=${(e) => { d.ui.card_size = e.target.value; this.requestUpdate(); }}>
-              <option value="s">小 · 信息紧凑</option>
-              <option value="m">中 · 默认</option>
-              <option value="l">大 · 易点按</option>
-            </select>
-          </div>
-          <div>
-            <label class="f">卡片风格</label>
-            <select .value=${d.ui.card_style || "solid"} @change=${(e) => { d.ui.card_style = e.target.value; this.requestUpdate(); }}>
-              <option value="solid">实心卡片</option>
-              <option value="outline">描边卡片</option>
-              <option value="glass">毛玻璃</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid2">
-          <div>
-            <label class="f">卡片圆角（0-32 px）</label>
-            <input type="number" min="0" max="32" .value=${d.ui.card_radius != null ? d.ui.card_radius : 20}
-              @input=${(e) => { d.ui.card_radius = parseInt(e.target.value, 10) || 0; }} />
-          </div>
-          <div>
-            <label class="f">页面背景色</label>
-            ${this._renderColor(d.ui, "page_bg")}
-          </div>
-        </div>
-        <label class="attr-cfg-row" style="margin-top:6px">
-          <input type="checkbox" class="cb" .checked=${d.ui.show_ids !== false}
-            @change=${(e) => { d.ui.show_ids = e.target.checked; }} />
-          <span>在卡片副标题显示实体 ID（如 button.tan_ke_300_xxx）</span>
-        </label>
-        <div class="grid2">
-          <div>
-            <label class="f">卡片背景色</label>
-            ${this._renderColor(d.ui, "card_bg")}
-          </div>
-          <div>
-            <label class="f">正文文字颜色</label>
-            ${this._renderColor(d.ui, "text_color")}
-          </div>
-        </div>
-        <label class="f">操作按钮强调色</label>
-        ${this._renderColor(d.ui, "accent")}
-        <label class="f">底部备注文字</label>
-        <input type="text" .value=${d.ui.footer} @input=${(e) => { d.ui.footer = e.target.value; }} />
+        <button class="btn primary" style="width:100%;margin-top:12px"
+          @click=${() => this._openDesign()}>🎨 打开可视化设计器</button>
+        <div class="hint">在设计器里可以边看预览边调整：点击卡片改名称 / 图标 / 分区 / 宽度 / 权限，拖动卡片左上角调整顺序，右侧统一设置主题、布局、尺寸、圆角与配色。</div>
       </div>
 
       <div class="row save-bar">
@@ -1090,15 +1175,388 @@ class HaSharePanel extends LitElement {
     `;
   }
 
-  _renderColor(ui, key) {
+  /* ============================== 可视化设计器 ============================== */
+  _openDesign() {
+    const d = this._draft;
+    if (!d) return;
+    if (!d.entities.length) { this._toast("请先选择至少一个实体", "error"); return; }
+    if (this._sel < 0 || this._sel >= d.entities.length) this._sel = 0;
+    this._view = "design";
+  }
+
+  /** 按实体出现顺序把草稿实体分组（与访客页 share.html 的分区逻辑保持一致） */
+  _draftGroups() {
+    const groups = [];
+    const index = new Map();
+    (this._draft.entities || []).forEach((e, i) => {
+      const title = String(e.section || "").trim();
+      let g = index.get(title);
+      if (!g) { g = { title, items: [] }; index.set(title, g); groups.push(g); }
+      g.items.push({ e, i });
+    });
+    return groups;
+  }
+
+  _pvTheme() {
+    const ui = this._draft.ui;
+    const dark = ui.theme === "dark";
+    const accent = ui.accent || (dark ? "#7b9bff" : "#3f6bf5");
+    return {
+      dark, accent,
+      page: ui.page_bg || (dark ? "#0c1117" : "#f4f6fb"),
+      card: ui.card_bg || (dark ? "#151c25" : "#ffffff"),
+      text: ui.text_color || (dark ? "#e9edf4" : "#101828"),
+      muted: dark ? "#8e9aab" : "#667085",
+      line: dark ? "#232d3a" : "#e7ebf2",
+      chip: dark ? "#1d2631" : "#f1f4f9",
+    };
+  }
+
+  _pvIcon(e) {
+    const raw = String(e.icon || "").trim();
+    const st = this.hass && this.hass.states && this.hass.states[e.entity_id];
+    const icon = raw || (st && st.attributes && st.attributes.icon) || "";
+    if (icon.startsWith("mdi:")) {
+      return html`<ha-icon .icon=${icon} style="--mdc-icon-size:20px;color:var(--pv-accent)"></ha-icon>`;
+    }
+    return icon || iconOf(e.entity_id);
+  }
+
+  _pvAttrs(e) {
+    if (e.showAttrs === "none") return [];
+    const st = this.hass && this.hass.states && this.hass.states[e.entity_id];
+    if (!st || !st.attributes) return [];
+    const keys = e.showAttrs === "custom"
+      ? (e.attrs || [])
+      : Object.keys(st.attributes).filter((k) => !PANEL_HIDDEN_ATTRS.has(k));
+    return keys.slice(0, 4).map((k) => {
+      let v = st.attributes[k];
+      if (v != null && typeof v === "object") v = JSON.stringify(v);
+      v = String(v ?? "—");
+      if (v.length > 20) v = v.slice(0, 20) + "…";
+      return [(e.attrNames || {})[k] || k, v];
+    });
+  }
+
+  _renderPreview() {
+    const d = this._draft;
+    const ui = d.ui;
+    const t = this._pvTheme();
+    const size = ui.card_size || "m";
+    const radius = ui.card_radius != null ? Number(ui.card_radius) : 20;
+    const pad = size === "s" ? "11px 13px" : size === "l" ? "19px 21px" : "15px 17px";
+    const iconBox = size === "s" ? 38 : size === "l" ? 54 : 46;
+    const nameSize = size === "s" ? "13.5px" : size === "l" ? "17px" : "15.5px";
+    const vars = [
+      `--pv-page:${t.page}`, `--pv-card:${t.card}`, `--pv-text:${t.text}`,
+      `--pv-muted:${t.muted}`, `--pv-line:${t.line}`, `--pv-chip:${t.chip}`,
+      `--pv-accent:${t.accent}`, `--pv-accent-weak:${withAlpha(t.accent, .15)}`,
+      `--pv-radius:${radius}px`, `--pv-pad:${pad}`, `--pv-icon:${iconBox}px`,
+      `--pv-name:${nameSize}`,
+    ].join(";");
+    const groups = this._draftGroups();
+    const showTitles = groups.length > 1 || !!(groups[0] && groups[0].title);
+    const cls = [
+      "pv", `pv-style-${ui.card_style || "solid"}`, `pv-layout-${ui.layout || "grid"}`,
+      this._pvWide ? "" : "narrow",
+      ui.show_ids === false ? "hide-ids" : "",
+    ].filter(Boolean).join(" ");
     return html`
-      <div class="color-row">
-        <input type="color" .value=${ui[key] || "#4f6ef7"}
-          @input=${(e) => { ui[key] = e.target.value; this.requestUpdate(); }} />
-        <span class="mono">${ui[key] || "主题默认"}</span>
-        ${ui[key] ? html`<button class="btn small" @click=${() => { ui[key] = ""; this.requestUpdate(); }}>清除</button>` : ""}
+      <div class=${cls} style=${vars}>
+        <div class="pv-head">
+          <h2 class="pv-h1">${ui.title || d.name || "分享页面"}</h2>
+          ${d.description ? html`<p class="pv-desc">${d.description}</p>` : ""}
+        </div>
+        ${groups.map((g) => html`
+          <section class="pv-sec">
+            ${showTitles ? html`<div class="pv-sec-head">
+              <span>${g.title || "其他"}</span><b>${g.items.length}</b></div>` : ""}
+            <div class="pv-grid">${g.items.map(({ e, i }) => this._renderPvCard(e, i))}</div>
+          </section>`)}
+        <div class="pv-foot">${ui.footer || ""}</div>
       </div>
     `;
+  }
+
+  _renderPvCard(e, i) {
+    const st = this.hass && this.hass.states && this.hass.states[e.entity_id];
+    const available = !st || st.state !== "unavailable";
+    const stateText = !st ? "—" : (st.state === "unavailable" ? "不可用" : esc(st.state));
+    const chipCls = !available ? "bad" : (["on", "open", "playing", "home"].includes(stateText) ? "on" : "");
+    const span = Number(e.span) || 1;
+    const spanCls = span >= 3 ? " spfull" : span === 2 ? " sp2" : "";
+    const attrs = this._pvAttrs(e);
+    const limitText = e.limitMode === "unlimited" ? ""
+      : (e.remaining != null ? `剩 ${e.remaining} 次`
+        : (e.limitMode === "once" ? "1 次" : `${e.limit || "?"} 次`));
+    return html`
+      <article class="pv-card${spanCls}${this._sel === i ? " sel" : ""}" data-idx=${i}
+        @click=${() => { this._sel = i; this._dznTab = "card"; }}>
+        <div class="pv-card-head">
+          <span class="pv-icon">${this._pvIcon(e)}</span>
+          <div class="pv-titles">
+            <div class="pv-name">${e.name || e.entity_id}</div>
+            <div class="pv-sub">${e.entity_id}</div>
+          </div>
+          <div class="pv-right">
+            <span class="pv-chip ${chipCls}">${stateText}</span>
+            ${limitText ? html`<span class="pv-badge">${limitText}</span>` : ""}
+          </div>
+        </div>
+        ${e.mode === "control" ? html`
+          <div class="pv-ctl">
+            <span>开</span><span>关</span>
+            ${["light", "cover", "climate", "media_player", "fan"].includes(domainOf(e.entity_id))
+              ? html`<span class="wide">调节</span>` : ""}
+          </div>` : ""}
+        ${attrs.length ? html`
+          <div class="pv-attrs">${attrs.map(([k, v]) => html`<span class="pv-attr">${k} <b>${v}</b></span>`)}</div>` : ""}
+        <span class="pv-grip" title="拖动排序" @pointerdown=${(ev) => this._dragStart(ev, i)}>⠿</span>
+      </article>
+    `;
+  }
+
+  _renderDesign() {
+    const d = this._draft;
+    if (!d) return html``;
+    return html`
+      <div class="back"><button class="btn small" @click=${() => { this._view = "edit"; }}>← 返回表单</button></div>
+      <h1>🎨 页面设计器</h1>
+      <p class="sub">左侧是访客页实时预览：点击卡片在右侧编辑，拖动卡片右上角 ⠿ 调整顺序。</p>
+      <datalist id="hs-sections">
+        ${[...new Set(d.entities.map((x) => x.section).filter(Boolean))].map((s) => html`<option value=${s}></option>`)}
+      </datalist>
+      <div class="dzn">
+        <div class="dzn-preview">
+          <div class="pv-bar">
+            <span class="lbl">实时预览 · ${this._pvWide ? "宽屏" : "手机"}</span>
+            <button class="btn small" @click=${() => { this._pvWide = false; }}>📱</button>
+            <button class="btn small" @click=${() => { this._pvWide = true; }}>💻</button>
+          </div>
+          <div class="pv-frame ${this._pvWide ? "wide" : ""}">${this._renderPreview()}</div>
+        </div>
+        <div class="dzn-side">
+          <div class="side-card">
+            <div class="seg" style="margin-bottom:14px">
+              <button class=${this._dznTab === "global" ? "on" : ""}
+                @click=${() => { this._dznTab = "global"; }}>全局样式</button>
+              <button class=${this._dznTab === "card" ? "on" : ""}
+                @click=${() => { this._dznTab = "card"; }}>卡片 · ${this._sel >= 0 ? this._sel + 1 : "—"}</button>
+            </div>
+            ${this._dznTab === "global" ? this._renderDznGlobal() : this._renderDznCard()}
+          </div>
+        </div>
+      </div>
+      <div class="row save-bar">
+        <button class="btn" @click=${() => { this._view = "edit"; }}>返回表单</button>
+        <button class="btn primary" ?disabled=${this._busy} @click=${() => this._saveShare()}>
+          ${this._busy ? "保存中…" : "保存并生成链接"}
+        </button>
+      </div>
+    `;
+  }
+
+  _seg(cur, opts, onPick) {
+    return html`
+      <div class="seg">
+        ${opts.map(([v, label]) => html`
+          <button class=${String(cur) === String(v) ? "on" : ""} @click=${() => onPick(v)}>${label}</button>`)}
+      </div>`;
+  }
+
+  _dznColor(ui, key, label, fallback) {
+    return html`
+      <div class="dzn-color">
+        <span class="dzn-color-lbl">${label}</span>
+        <input type="color" .value=${ui[key] || fallback}
+          @input=${(e) => { ui[key] = e.target.value; this.requestUpdate(); }} />
+        <span class="mono">${ui[key] || "默认"}</span>
+        ${ui[key] ? html`<button class="btn small ghost"
+          @click=${() => { ui[key] = ""; this.requestUpdate(); }}>重置</button>` : ""}
+      </div>`;
+  }
+
+  _renderDznGlobal() {
+    const ui = this._draft.ui;
+    const t = this._pvTheme();
+    return html`
+      <label class="f" style="margin-top:0">主题</label>
+      ${this._seg(ui.theme || "light", [["light", "☀️ 浅色"], ["dark", "🌙 深色"]],
+        (v) => { ui.theme = v; this.requestUpdate(); })}
+
+      <label class="f">布局</label>
+      ${this._seg(ui.layout || "grid",
+        [["grid", "分区网格"], ["cards", "单列大卡"], ["compact", "紧凑"]],
+        (v) => { ui.layout = v; this.requestUpdate(); })}
+
+      <label class="f">卡片尺寸</label>
+      ${this._seg(ui.card_size || "m", [["s", "小"], ["m", "中"], ["l", "大"]],
+        (v) => { ui.card_size = v; this.requestUpdate(); })}
+
+      <label class="f">卡片风格</label>
+      ${this._seg(ui.card_style || "solid",
+        [["solid", "实心"], ["outline", "描边"], ["glass", "毛玻璃"]],
+        (v) => { ui.card_style = v; this.requestUpdate(); })}
+
+      <label class="f">卡片圆角 · ${ui.card_radius != null ? ui.card_radius : 20}px</label>
+      <input type="range" class="dzn-range" min="0" max="32"
+        .value=${String(ui.card_radius != null ? ui.card_radius : 20)}
+        @input=${(e) => { ui.card_radius = parseInt(e.target.value, 10) || 0; this.requestUpdate(); }} />
+
+      <label class="f">配色</label>
+      ${this._dznColor(ui, "page_bg", "页面背景", t.dark ? "#0c1117" : "#f4f6fb")}
+      ${this._dznColor(ui, "card_bg", "卡片背景", t.dark ? "#151c25" : "#ffffff")}
+      ${this._dznColor(ui, "text_color", "正文文字", t.dark ? "#e9edf4" : "#101828")}
+      ${this._dznColor(ui, "accent", "强调色", t.dark ? "#7b9bff" : "#3f6bf5")}
+
+      <label class="attr-cfg-row" style="margin-top:14px">
+        <input type="checkbox" class="cb" .checked=${ui.show_ids !== false}
+          @change=${(e) => { ui.show_ids = e.target.checked; this.requestUpdate(); }} />
+        <span>显示实体 ID（卡片副标题）</span>
+      </label>
+
+      <label class="f">页面标题（留空用分享名称）</label>
+      <input type="text" .value=${ui.title || ""}
+        @input=${(e) => { ui.title = e.target.value; this.requestUpdate(); }} />
+
+      <label class="f">底部备注文字</label>
+      <input type="text" .value=${ui.footer || ""}
+        @input=${(e) => { ui.footer = e.target.value; this.requestUpdate(); }} />
+
+      <div class="hint">分区名在「卡片」面板里填写；同名实体自动归入同一分区，宽度可选 1 列 / 2 列 / 整行。</div>
+    `;
+  }
+
+  _renderDznCard() {
+    const d = this._draft;
+    const i = this._sel;
+    const e = i >= 0 ? d.entities[i] : null;
+    if (!e) {
+      return html`
+        <div class="hint">点击左侧预览中的任意卡片开始编辑，也可以从下面选择：</div>
+        <div class="dzn-pick">
+          ${d.entities.map((x, idx) => html`
+            <button class="dzn-pick-row ${this._sel === idx ? "on" : ""}"
+              @click=${() => { this._sel = idx; }}>
+              <span class="ic">${this._pvIcon(x)}</span>
+              <span>${x.name || x.entity_id}</span>
+            </button>`)}
+        </div>`;
+    }
+    return html`
+      <div class="dzn-card-head">
+        <span class="ic">${this._pvIcon(e)}</span>
+        <b>${e.name || e.entity_id}</b>
+        <span class="mono">${i + 1}/${d.entities.length}</span>
+      </div>
+      <div class="mono" style="font-size:11px;color:var(--hs-muted);word-break:break-all">${e.entity_id}</div>
+
+      <label class="f">显示名称</label>
+      <input type="text" .value=${e.name || ""}
+        @input=${(ev) => { e.name = ev.target.value; this.requestUpdate(); }} />
+
+      <label class="f">图标（emoji 或 mdi:xxx，留空用实体默认）</label>
+      <input type="text" .value=${e.icon || ""} placeholder="例如 💡 / mdi:lightbulb"
+        @input=${(ev) => { e.icon = ev.target.value; this.requestUpdate(); }} />
+      <div class="emoji-row">
+        ${CARD_EMOJI.map((em) => html`
+          <button class="emoji-btn" title="使用 ${em}"
+            @click=${() => { e.icon = em; this.requestUpdate(); }}>${em}</button>`)}
+      </div>
+
+      <label class="f">权限</label>
+      ${this._seg(e.mode || "read", [["read", "只读"], ["control", "可控制"]],
+        (v) => { e.mode = v; this.requestUpdate(); })}
+      ${e.mode === "control" ? html`
+        <label class="f">操作次数上限</label>
+        <div class="row">
+          <select .value=${e.limitMode}
+            @change=${(ev) => { e.limitMode = ev.target.value; this.requestUpdate(); }}>
+            <option value="unlimited">不限次数</option>
+            <option value="once">仅 1 次</option>
+            <option value="n">限定 N 次</option>
+          </select>
+          ${e.limitMode === "n" ? html`
+            <input type="number" min="1" max="999" style="width:96px" .value=${e.limit}
+              @input=${(ev) => { e.limit = ev.target.value; }} />` : ""}
+        </div>` : ""}
+
+      <label class="f">分区（留空不分组）</label>
+      <input type="text" list="hs-sections" .value=${e.section || ""} placeholder="例如 客厅"
+        @input=${(ev) => { e.section = ev.target.value; this.requestUpdate(); }} />
+
+      <label class="f">卡片宽度</label>
+      ${this._seg(String(e.span || 1), [["1", "1 列"], ["2", "2 列"], ["3", "整行"]],
+        (v) => { e.span = parseInt(v, 10) || 1; this.requestUpdate(); })}
+
+      <label class="f">展示属性</label>
+      <select .value=${e.showAttrs}
+        @change=${(ev) => {
+          e.showAttrs = ev.target.value;
+          if (e.showAttrs === "custom" && !(e.attrs || []).length) {
+            e.attrs = this._entityAttrKeys(e.entity_id);
+          }
+          this.requestUpdate();
+        }}>
+        <option value="all">展示全部</option>
+        <option value="custom">自定义选择</option>
+        <option value="none">不展示</option>
+      </select>
+      ${e.showAttrs === "custom" ? html`
+        <div class="attr-cfg-box" style="margin-top:8px">
+          ${this._entityAttrKeys(e.entity_id).map((k) => html`
+            <label class="attr-cfg-row">
+              <input type="checkbox" class="cb" .checked=${(e.attrs || []).includes(k)}
+                @change=${(ev) => {
+                  if (ev.target.checked) { (e.attrs = e.attrs || []).push(k); }
+                  else { e.attrs = (e.attrs || []).filter((x) => x !== k); }
+                  this.requestUpdate();
+                }} />
+              <span class="mono" title=${k}>${k}</span>
+              <input type="text" placeholder="显示名称（可选）" .value=${(e.attrNames || {})[k] || ""}
+                @input=${(ev) => {
+                  e.attrNames = e.attrNames || {};
+                  if (ev.target.value) { e.attrNames[k] = ev.target.value; }
+                  else { delete e.attrNames[k]; }
+                }} />
+            </label>`)}
+          ${!this._entityAttrKeys(e.entity_id).length
+            ? html`<div class="hint">该实体当前没有可配置的属性</div>` : ""}
+        </div>` : ""}
+
+      <div class="row" style="margin-top:16px">
+        <button class="btn small" ?disabled=${i <= 0} @click=${() => this._moveEntity(i, -1)}>↑ 上移</button>
+        <button class="btn small" ?disabled=${i >= d.entities.length - 1}
+          @click=${() => this._moveEntity(i, 1)}>↓ 下移</button>
+        <button class="btn small danger" @click=${() => this._removeEntity(i)}>移除</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small ghost" style="width:100%"
+          @click=${() => { this._view = "edit"; }}>＋ 添加 / 删除实体（返回表单）</button>
+      </div>
+    `;
+  }
+
+  _moveEntity(i, dir) {
+    const arr = this._draft.entities;
+    const j = i + dir;
+    if (j < 0 || j >= arr.length) return;
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    this._sel = j;
+    this.requestUpdate();
+  }
+
+  _removeEntity(i) {
+    const d = this._draft;
+    d.entities.splice(i, 1);
+    if (!d.entities.length) {
+      this._sel = -1;
+      this._view = "edit";
+      this._toast("已移除，请至少保留一个实体", "error");
+    } else if (this._sel >= d.entities.length) {
+      this._sel = d.entities.length - 1;
+    }
+    this.requestUpdate();
   }
 
   /* ---------- 全局设置 ---------- */

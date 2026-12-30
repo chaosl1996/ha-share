@@ -1,9 +1,9 @@
-var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,configurable:!0,writable:!0,value:e}):a[t]=e;var I=(a,t,e)=>wt(a,typeof t!="symbol"?t+"":t,e);var L=globalThis,R=L.ShadowRoot&&(L.ShadyCSS===void 0||L.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,B=Symbol(),et=new WeakMap,E=class{constructor(t,e,i){if(this._$cssResult$=!0,i!==B)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(R&&t===void 0){let i=e!==void 0&&e.length===1;i&&(t=et.get(e)),t===void 0&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),i&&et.set(e,t))}return t}toString(){return this.cssText}},st=a=>new E(typeof a=="string"?a:a+"",void 0,B),W=(a,...t)=>{let e=a.length===1?a[0]:t.reduce((i,s,r)=>i+(n=>{if(n._$cssResult$===!0)return n.cssText;if(typeof n=="number")return n;throw Error("Value passed to 'css' function must be a 'css' function result: "+n+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+a[r+1],a[0]);return new E(e,a,B)},it=(a,t)=>{if(R)a.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of t){let i=document.createElement("style"),s=L.litNonce;s!==void 0&&i.setAttribute("nonce",s),i.textContent=e.cssText,a.appendChild(i)}},V=R?a=>a:a=>a instanceof CSSStyleSheet?(t=>{let e="";for(let i of t.cssRules)e+=i.cssText;return st(e)})(a):a;var{is:yt,defineProperty:kt,getOwnPropertyDescriptor:At,getOwnPropertyNames:St,getOwnPropertySymbols:Et,getPrototypeOf:Ct}=Object,f=globalThis,at=f.trustedTypes,Pt=at?at.emptyScript:"",Ut=f.reactiveElementPolyfillSupport,C=(a,t)=>a,F={toAttribute(a,t){switch(t){case Boolean:a=a?Pt:null;break;case Object:case Array:a=a==null?a:JSON.stringify(a)}return a},fromAttribute(a,t){let e=a;switch(t){case Boolean:e=a!==null;break;case Number:e=a===null?null:Number(a);break;case Object:case Array:try{e=JSON.parse(a)}catch{e=null}}return e}},nt=(a,t)=>!yt(a,t),rt={attribute:!0,type:String,converter:F,reflect:!1,useDefault:!1,hasChanged:nt};Symbol.metadata??(Symbol.metadata=Symbol("metadata")),f.litPropertyMetadata??(f.litPropertyMetadata=new WeakMap);var m=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??(this.l=[])).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=rt){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let i=Symbol(),s=this.getPropertyDescriptor(t,i,e);s!==void 0&&kt(this.prototype,t,s)}}static getPropertyDescriptor(t,e,i){let{get:s,set:r}=At(this.prototype,t)??{get(){return this[e]},set(n){this[e]=n}};return{get:s,set(n){let d=s?.call(this);r?.call(this,n),this.requestUpdate(t,d,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??rt}static _$Ei(){if(this.hasOwnProperty(C("elementProperties")))return;let t=Ct(this);t.finalize(),t.l!==void 0&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(C("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(C("properties"))){let e=this.properties,i=[...St(e),...Et(e)];for(let s of i)this.createProperty(s,e[s])}let t=this[Symbol.metadata];if(t!==null){let e=litPropertyMetadata.get(t);if(e!==void 0)for(let[i,s]of e)this.elementProperties.set(i,s)}this._$Eh=new Map;for(let[e,i]of this.elementProperties){let s=this._$Eu(e,i);s!==void 0&&this._$Eh.set(s,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t)){let i=new Set(t.flat(1/0).reverse());for(let s of i)e.unshift(V(s))}else t!==void 0&&e.push(V(t));return e}static _$Eu(t,e){let i=e.attribute;return i===!1?void 0:typeof i=="string"?i:typeof t=="string"?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??(this._$EO=new Set)).add(t),this.renderRoot!==void 0&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map,e=this.constructor.elementProperties;for(let i of e.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return it(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??(this.renderRoot=this.createRenderRoot()),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,i){this._$AK(t,i)}_$ET(t,e){let i=this.constructor.elementProperties.get(t),s=this.constructor._$Eu(t,i);if(s!==void 0&&i.reflect===!0){let r=(i.converter?.toAttribute!==void 0?i.converter:F).toAttribute(e,i.type);this._$Em=t,r==null?this.removeAttribute(s):this.setAttribute(s,r),this._$Em=null}}_$AK(t,e){let i=this.constructor,s=i._$Eh.get(t);if(s!==void 0&&this._$Em!==s){let r=i.getPropertyOptions(s),n=typeof r.converter=="function"?{fromAttribute:r.converter}:r.converter?.fromAttribute!==void 0?r.converter:F;this._$Em=s;let d=n.fromAttribute(e,r.type);this[s]=d??this._$Ej?.get(s)??d,this._$Em=null}}requestUpdate(t,e,i,s=!1,r){if(t!==void 0){let n=this.constructor;if(s===!1&&(r=this[t]),i??(i=n.getPropertyOptions(t)),!((i.hasChanged??nt)(r,e)||i.useDefault&&i.reflect&&r===this._$Ej?.get(t)&&!this.hasAttribute(n._$Eu(t,i))))return;this.C(t,e,i)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(t,e,{useDefault:i,reflect:s,wrapped:r},n){i&&!(this._$Ej??(this._$Ej=new Map)).has(t)&&(this._$Ej.set(t,n??e??this[t]),r!==!0||n!==void 0)||(this._$AL.has(t)||(this.hasUpdated||i||(e=void 0),this._$AL.set(t,e)),s===!0&&this._$Em!==t&&(this._$Eq??(this._$Eq=new Set)).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let t=this.scheduleUpdate();return t!=null&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??(this.renderRoot=this.createRenderRoot()),this._$Ep){for(let[s,r]of this._$Ep)this[s]=r;this._$Ep=void 0}let i=this.constructor.elementProperties;if(i.size>0)for(let[s,r]of i){let{wrapped:n}=r,d=this[s];n!==!0||this._$AL.has(s)||d===void 0||this.C(s,void 0,r,d)}}let t=!1,e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(i=>i.hostUpdate?.()),this.update(e)):this._$EM()}catch(i){throw t=!1,this._$EM(),i}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&(this._$Eq=this._$Eq.forEach(e=>this._$ET(e,this[e]))),this._$EM()}updated(t){}firstUpdated(t){}};m.elementStyles=[],m.shadowRootOptions={mode:"open"},m[C("elementProperties")]=new Map,m[C("finalized")]=new Map,Ut?.({ReactiveElement:m}),(f.reactiveElementVersions??(f.reactiveElementVersions=[])).push("2.1.2");var U=globalThis,ot=a=>a,H=U.trustedTypes,lt=H?H.createPolicy("lit-html",{createHTML:a=>a}):void 0,bt="$lit$",v=`lit$${Math.random().toFixed(9).slice(2)}$`,gt="?"+v,zt=`<${gt}>`,y=document,z=()=>y.createComment(""),T=a=>a===null||typeof a!="object"&&typeof a!="function",G=Array.isArray,Tt=a=>G(a)||typeof a?.[Symbol.iterator]=="function",Q=`[ 	
-\f\r]`,P=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,dt=/-->/g,ct=/>/g,$=RegExp(`>|${Q}(?:([^\\s"'>=/]+)(${Q}*=${Q}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),pt=/'/g,ht=/"/g,mt=/^(?:script|style|textarea|title)$/i,tt=a=>(t,...e)=>({_$litType$:a,strings:t,values:e}),o=tt(1),Vt=tt(2),Ft=tt(3),k=Symbol.for("lit-noChange"),u=Symbol.for("lit-nothing"),ut=new WeakMap,w=y.createTreeWalker(y,129);function _t(a,t){if(!G(a)||!a.hasOwnProperty("raw"))throw Error("invalid template strings array");return lt!==void 0?lt.createHTML(t):t}var Nt=(a,t)=>{let e=a.length-1,i=[],s,r=t===2?"<svg>":t===3?"<math>":"",n=P;for(let d=0;d<e;d++){let l=a[d],p,h,c=-1,g=0;for(;g<l.length&&(n.lastIndex=g,h=n.exec(l),h!==null);)g=n.lastIndex,n===P?h[1]==="!--"?n=dt:h[1]!==void 0?n=ct:h[2]!==void 0?(mt.test(h[2])&&(s=RegExp("</"+h[2],"g")),n=$):h[3]!==void 0&&(n=$):n===$?h[0]===">"?(n=s??P,c=-1):h[1]===void 0?c=-2:(c=n.lastIndex-h[2].length,p=h[1],n=h[3]===void 0?$:h[3]==='"'?ht:pt):n===ht||n===pt?n=$:n===dt||n===ct?n=P:(n=$,s=void 0);let _=n===$&&a[d+1].startsWith("/>")?" ":"";r+=n===P?l+zt:c>=0?(i.push(p),l.slice(0,c)+bt+l.slice(c)+v+_):l+v+(c===-2?d:_)}return[_t(a,r+(a[e]||"<?>")+(t===2?"</svg>":t===3?"</math>":"")),i]},N=class a{constructor({strings:t,_$litType$:e},i){let s;this.parts=[];let r=0,n=0,d=t.length-1,l=this.parts,[p,h]=Nt(t,e);if(this.el=a.createElement(p,i),w.currentNode=this.el.content,e===2||e===3){let c=this.el.content.firstChild;c.replaceWith(...c.childNodes)}for(;(s=w.nextNode())!==null&&l.length<d;){if(s.nodeType===1){if(s.hasAttributes())for(let c of s.getAttributeNames())if(c.endsWith(bt)){let g=h[n++],_=s.getAttribute(c).split(v),q=/([.?@])?(.*)/.exec(g);l.push({type:1,index:r,name:q[2],strings:_,ctor:q[1]==="."?X:q[1]==="?"?Y:q[1]==="@"?J:S}),s.removeAttribute(c)}else c.startsWith(v)&&(l.push({type:6,index:r}),s.removeAttribute(c));if(mt.test(s.tagName)){let c=s.textContent.split(v),g=c.length-1;if(g>0){s.textContent=H?H.emptyScript:"";for(let _=0;_<g;_++)s.append(c[_],z()),w.nextNode(),l.push({type:2,index:++r});s.append(c[g],z())}}}else if(s.nodeType===8)if(s.data===gt)l.push({type:2,index:r});else{let c=-1;for(;(c=s.data.indexOf(v,c+1))!==-1;)l.push({type:7,index:r}),c+=v.length-1}r++}}static createElement(t,e){let i=y.createElement("template");return i.innerHTML=t,i}};function A(a,t,e=a,i){if(t===k)return t;let s=i!==void 0?e._$Co?.[i]:e._$Cl,r=T(t)?void 0:t._$litDirective$;return s?.constructor!==r&&(s?._$AO?.(!1),r===void 0?s=void 0:(s=new r(a),s._$AT(a,e,i)),i!==void 0?(e._$Co??(e._$Co=[]))[i]=s:e._$Cl=s),s!==void 0&&(t=A(a,s._$AS(a,t.values),s,i)),t}var K=class{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:i}=this._$AD,s=(t?.creationScope??y).importNode(e,!0);w.currentNode=s;let r=w.nextNode(),n=0,d=0,l=i[0];for(;l!==void 0;){if(n===l.index){let p;l.type===2?p=new M(r,r.nextSibling,this,t):l.type===1?p=new l.ctor(r,l.name,l.strings,this,t):l.type===6&&(p=new Z(r,this,t)),this._$AV.push(p),l=i[++d]}n!==l?.index&&(r=w.nextNode(),n++)}return w.currentNode=y,s}p(t){let e=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(t,i,e),e+=i.strings.length-2):i._$AI(t[e])),e++}},M=class a{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,i,s){this.type=2,this._$AH=u,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=i,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return e!==void 0&&t?.nodeType===11&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=A(this,t,e),T(t)?t===u||t==null||t===""?(this._$AH!==u&&this._$AR(),this._$AH=u):t!==this._$AH&&t!==k&&this._(t):t._$litType$!==void 0?this.$(t):t.nodeType!==void 0?this.T(t):Tt(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==u&&T(this._$AH)?this._$AA.nextSibling.data=t:this.T(y.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:i}=t,s=typeof i=="number"?this._$AC(t):(i.el===void 0&&(i.el=N.createElement(_t(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===s)this._$AH.p(e);else{let r=new K(s,this),n=r.u(this.options);r.p(e),this.T(n),this._$AH=r}}_$AC(t){let e=ut.get(t.strings);return e===void 0&&ut.set(t.strings,e=new N(t)),e}k(t){G(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,i,s=0;for(let r of t)s===e.length?e.push(i=new a(this.O(z()),this.O(z()),this,this.options)):i=e[s],i._$AI(r),s++;s<e.length&&(this._$AR(i&&i._$AB.nextSibling,s),e.length=s)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let i=ot(t).nextSibling;ot(t).remove(),t=i}}setConnected(t){this._$AM===void 0&&(this._$Cv=t,this._$AP?.(t))}},S=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,i,s,r){this.type=1,this._$AH=u,this._$AN=void 0,this.element=t,this.name=e,this._$AM=s,this.options=r,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=u}_$AI(t,e=this,i,s){let r=this.strings,n=!1;if(r===void 0)t=A(this,t,e,0),n=!T(t)||t!==this._$AH&&t!==k,n&&(this._$AH=t);else{let d=t,l,p;for(t=r[0],l=0;l<r.length-1;l++)p=A(this,d[i+l],e,l),p===k&&(p=this._$AH[l]),n||(n=!T(p)||p!==this._$AH[l]),p===u?t=u:t!==u&&(t+=(p??"")+r[l+1]),this._$AH[l]=p}n&&!s&&this.j(t)}j(t){t===u?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}},X=class extends S{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===u?void 0:t}},Y=class extends S{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==u)}},J=class extends S{constructor(t,e,i,s,r){super(t,e,i,s,r),this.type=5}_$AI(t,e=this){if((t=A(this,t,e,0)??u)===k)return;let i=this._$AH,s=t===u&&i!==u||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,r=t!==u&&(i===u||s);s&&this.element.removeEventListener(this.name,this,i),r&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}},Z=class{constructor(t,e,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){A(this,t)}};var Mt=U.litHtmlPolyfillSupport;Mt?.(N,M),(U.litHtmlVersions??(U.litHtmlVersions=[])).push("3.3.3");var ft=(a,t,e)=>{let i=e?.renderBefore??t,s=i._$litPart$;if(s===void 0){let r=e?.renderBefore??null;i._$litPart$=s=new M(t.insertBefore(z(),r),r,void 0,e??{})}return s._$AI(a),s};var O=globalThis,x=class extends m{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){var e;let t=super.createRenderRoot();return(e=this.renderOptions).renderBefore??(e.renderBefore=t.firstChild),t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=ft(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return k}};x._$litElement$=!0,x.finalized=!0,O.litElementHydrateSupport?.({LitElement:x});var Ot=O.litElementPolyfillSupport;Ot?.({LitElement:x});(O.litElementVersions??(O.litElementVersions=[])).push("4.2.2");var Dt={light:"\u{1F4A1}",switch:"\u{1F50C}",lock:"\u{1F512}",cover:"\u{1FA9F}",climate:"\u{1F321}\uFE0F",media_player:"\u{1F50A}",fan:"\u{1F300}",sensor:"\u{1F4DF}",binary_sensor:"\u{1F50E}",humidifier:"\u{1F4A8}",water_heater:"\u{1F6BF}",vacuum:"\u{1F916}",button:"\u{1F518}",scene:"\u{1F3AC}",script:"\u{1F4DC}",automation:"\u2699\uFE0F",input_boolean:"\u{1F532}",input_button:"\u{1F518}",input_number:"\u{1F522}",input_select:"\u{1F4CB}",input_text:"\u270D\uFE0F",number:"\u{1F522}",select:"\u{1F4CB}",text:"\u270D\uFE0F",siren:"\u{1F4E2}",valve:"\u{1F527}",alarm_control_panel:"\u{1F6E1}\uFE0F",camera:"\u{1F4F7}",weather:"\u26C5",person:"\u{1F464}",device_tracker:"\u{1F4CD}",update:"\u2B06\uFE0F",todo:"\u{1F4DD}",calendar:"\u{1F4C5}",air_quality:"\u{1F32B}\uFE0F"},qt=a=>a.split(".",1)[0],Lt=a=>Dt[qt(a)]||"\u26A1",vt={page_view:"\u8BBF\u95EE\u9875\u9762",password_ok:"\u5BC6\u7801\u6B63\u786E",password_fail:"\u5BC6\u7801\u9519\u8BEF",call_ok:"\u63A7\u5236\u6210\u529F",call_fail:"\u63A7\u5236\u5931\u8D25",blocked:"\u88AB\u62E6\u622A"},j=a=>{if(!a)return"\u2014";let t=new Date(a);return isNaN(t)?a:t.toLocaleString("zh-CN",{hour12:!1})},xt=a=>{if(!a)return"";let t=new Date(a);if(isNaN(t))return"";let e=i=>String(i).padStart(2,"0");return`${t.getFullYear()}-${e(t.getMonth()+1)}-${e(t.getDate())}T${e(t.getHours())}:${e(t.getMinutes())}`},b=a=>String(a??""),Rt=new Set(["friendly_name","icon","entity_picture","assumed_state","restored","supported_features","device_class","state_class","editable","code_format","changed_by","entity_id"]),D=class extends x{constructor(){super(),this.narrow=!1,this._view="list",this._shares=[],this._settings=null,this._effBase="",this._draft=null,this._pickerQuery="",this._qrData=null,this._confirm=null,this._toastMsg=null,this._busy=!1,this._settingsDraft=null,this._logs=[],this._pwVisible=!1,this._logTotal=0,this._logFilter={share_id:"",start:"",end:""},this._toastTimer=null,this._dragIdx=-1}firstUpdated(){this._loadAll()}async _loadAll(){if(this.hass)try{let[t,e]=await Promise.all([this.hass.callWS({type:"ha_share/settings/get"}),this.hass.callWS({type:"ha_share/shares/list"})]);this._settings=t.settings,this._effBase=t.effective_base_url||"",this._shares=e.shares}catch(t){this._toast("\u52A0\u8F7D\u5931\u8D25\uFF1A"+b(t),"error")}}_toast(t,e){this._toastMsg={text:t,type:e||""},clearTimeout(this._toastTimer),this._toastTimer=setTimeout(()=>{this._toastMsg=null},2600)}async _copy(t){if(t)try{await navigator.clipboard.writeText(t),this._toast("\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F","ok")}catch{let i=document.createElement("textarea");i.value=t,document.body.appendChild(i),i.select();try{document.execCommand("copy"),this._toast("\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F","ok")}catch{this._toast("\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u624B\u52A8\u590D\u5236","error")}i.remove()}}_askConfirm(t,e,i,s){this._confirm={title:t,text:e,okLabel:i,onOk:s}}_statusOf(t){if(!t.enabled)return{text:"\u5DF2\u505C\u7528",cls:"st-gray"};let e=new Date;return t.start_time&&new Date(t.start_time)>e?{text:"\u672A\u5F00\u59CB",cls:"st-warn"}:t.end_time&&new Date(t.end_time)<e?{text:"\u5DF2\u8FC7\u671F",cls:"st-err"}:{text:"\u8FDB\u884C\u4E2D",cls:"st-ok"}}async _toggleShare(t){try{let e=await this.hass.callWS({type:"ha_share/shares/toggle",share_id:t.id,enabled:!t.enabled});this._replaceShare(e.share),this._toast(t.enabled?"\u5DF2\u505C\u7528\u8BE5\u5206\u4EAB":"\u5DF2\u542F\u7528\u8BE5\u5206\u4EAB","ok")}catch(e){this._toast("\u64CD\u4F5C\u5931\u8D25\uFF1A"+b(e),"error")}}async _deleteShare(t){this._askConfirm("\u5220\u9664\u5206\u4EAB",`\u786E\u5B9A\u5220\u9664\u300C${t.name}\u300D\uFF1F\u8BE5\u64CD\u4F5C\u4E0D\u53EF\u6062\u590D\uFF0C\u94FE\u63A5\u7ACB\u5373\u5931\u6548\u3002`,"\u5220\u9664",async()=>{try{await this.hass.callWS({type:"ha_share/shares/delete",share_id:t.id}),this._shares=this._shares.filter(e=>e.id!==t.id),this._toast("\u5DF2\u5220\u9664","ok")}catch(e){this._toast("\u5220\u9664\u5931\u8D25\uFF1A"+b(e),"error")}})}async _resetCounters(t){this._askConfirm("\u91CD\u7F6E\u64CD\u4F5C\u6B21\u6570",`\u5C06\u300C${t.name}\u300D\u5185\u6240\u6709\u53EF\u63A7\u5B9E\u4F53\u7684\u5269\u4F59\u6B21\u6570\u6062\u590D\u4E3A\u4E0A\u9650\u3002`,"\u91CD\u7F6E",async()=>{try{let e=await this.hass.callWS({type:"ha_share/shares/reset_counters",share_id:t.id});this._replaceShare(e.share),this._toast("\u5DF2\u91CD\u7F6E\u5168\u90E8\u8BA1\u6570","ok")}catch(e){this._toast("\u64CD\u4F5C\u5931\u8D25\uFF1A"+b(e),"error")}})}_replaceShare(t){let e=this._shares.findIndex(i=>i.id===t.id);e>=0?this._shares[e]=t:this._shares.push(t),this._shares=[...this._shares]}async _showQr(t){try{let e=await this.hass.callWS({type:"ha_share/qr",share_id:t.id});this._qrData={name:t.name,url:e.url,png:e.png}}catch(e){this._qrData={name:t.name,url:t.url||null,png:null,error:String(e)}}}_newDraft(){return{id:null,name:"",description:"",start:"",end:"",poll:"",entities:[],hasPassword:!1,newPassword:"",clearPassword:!1,ui:{theme:"light",layout:"grid",show_ids:!0,card_size:"m",card_radius:20,card_style:"solid",page_bg:"",card_bg:"",text_color:"",accent:"",title:"",footer:""}}}_draftFromShare(t){return{id:t.id,name:t.name||"",description:t.description||"",start:xt(t.start_time),end:xt(t.end_time),poll:t.poll_interval!=null?String(t.poll_interval):"",entities:(t.entities||[]).map(e=>({entity_id:e.entity_id,name:e.name||e.entity_id,icon:e.icon||"",mode:e.mode||"read",limitMode:e.limit==null?"unlimited":e.limit===1?"once":"n",limit:e.limit!=null?String(e.limit):"3",showAttrs:e.attrs?"custom":e.show_attrs!==!1?"all":"none",attrs:[...e.attrs||[]],attrNames:{...e.attr_names||{}},remaining:e.remaining,section:e.section||"",span:e.span||1})),hasPassword:!!t.has_password,newPassword:"",clearPassword:!1,ui:{theme:t.ui&&t.ui.theme||"light",layout:t.ui&&t.ui.layout||"grid",show_ids:t.ui?t.ui.show_ids!==!1:!0,card_size:t.ui&&t.ui.card_size||"m",card_radius:t.ui&&t.ui.card_radius!=null?t.ui.card_radius:20,card_style:t.ui&&t.ui.card_style||"solid",page_bg:t.ui&&t.ui.page_bg||"",card_bg:t.ui&&t.ui.card_bg||"",text_color:t.ui&&t.ui.text_color||"",accent:t.ui&&t.ui.accent||"",title:t.ui&&t.ui.title||"",footer:t.ui&&t.ui.footer||""}}}_entityAttrKeys(t){let e=this.hass&&this.hass.states&&this.hass.states[t];return!e||!e.attributes?[]:Object.keys(e.attributes).filter(i=>!Rt.has(i))}_pickerResults(){if(!this.hass||!this.hass.states)return[];let t=this._pickerQuery.trim().toLowerCase(),e=Object.keys(this.hass.states),i=t?e.filter(s=>s.toLowerCase().includes(t)||String(this.hass.states[s].attributes?.friendly_name||"").toLowerCase().includes(t)):e;return i.sort(),i.slice(0,80)}_iconTpl(t,e){let i=String(e||"").trim(),s=this.hass&&this.hass.states&&this.hass.states[t],r=i||s&&s.attributes&&s.attributes.icon||"";return r.startsWith("mdi:")?o`<ha-icon class="ic" .icon=${r}></ha-icon>`:i?o`<span class="ic">${i}</span>`:o`<span class="ic">${Lt(t)}</span>`}_dragStart(t,e){if(!this._draft)return;t.preventDefault(),this._dragIdx=e,this.requestUpdate();let i=r=>{let n=this.renderRoot,d=n&&n.elementFromPoint?n.elementFromPoint(r.clientX,r.clientY):document.elementFromPoint(r.clientX,r.clientY),l=d&&d.closest?d.closest("tr[data-idx]"):null;if(!l)return;let p=Number(l.getAttribute("data-idx"));if(Number.isNaN(p)||p===this._dragIdx)return;let h=this._draft.entities,[c]=h.splice(this._dragIdx,1);h.splice(p,0,c),this._dragIdx=p,this.requestUpdate()},s=()=>{window.removeEventListener("pointermove",i),window.removeEventListener("pointerup",s),window.removeEventListener("pointercancel",s),document.body.style.userSelect="",this._dragIdx=-1,this.requestUpdate()};window.addEventListener("pointermove",i),window.addEventListener("pointerup",s),window.addEventListener("pointercancel",s),document.body.style.userSelect="none"}_togglePick(t){let e=this._draft,i=e.entities.findIndex(s=>s.entity_id===t);if(i>=0)e.entities.splice(i,1);else{let s=this.hass.states[t];e.entities.push({entity_id:t,name:s?.attributes?.friendly_name||t,icon:"",mode:"read",limitMode:"unlimited",limit:"3",showAttrs:"all",attrs:[],attrNames:{},remaining:null,section:"",span:1})}this.requestUpdate()}async _saveShare(){let t=this._draft;if(!t.name.trim()){this._toast("\u8BF7\u586B\u5199\u5206\u4EAB\u540D\u79F0","error");return}if(!t.entities.length){this._toast("\u8BF7\u81F3\u5C11\u9009\u62E9\u4E00\u4E2A\u5B9E\u4F53","error");return}if(t.start&&t.end&&new Date(t.start)>new Date(t.end)){this._toast("\u5F00\u59CB\u65F6\u95F4\u4E0D\u80FD\u665A\u4E8E\u7ED3\u675F\u65F6\u95F4","error");return}let e=t.entities.map(s=>({entity_id:s.entity_id,mode:s.mode,limit:s.limitMode==="unlimited"?null:s.limitMode==="once"?1:Math.max(1,parseInt(s.limit,10)||1),icon:s.icon||null,show_attrs:s.showAttrs!=="none",attrs:s.showAttrs==="custom"?[...s.attrs||[]]:null,attr_names:s.attrNames&&Object.keys(s.attrNames).length?{...s.attrNames}:null,section:s.section||"",span:Number(s.span)||1})),i={name:t.name.trim(),description:t.description.trim(),start_time:t.start||null,end_time:t.end||null,poll_interval:t.poll?Math.max(2,Math.min(10,parseInt(t.poll,10)||5)):null,entities:e,ui:t.ui};t.id&&(i.id=t.id),t.newPassword&&(i.password=t.newPassword),t.clearPassword&&(i.clear_password=!0),this._busy=!0;try{let s=await this.hass.callWS({type:"ha_share/shares/save",share:i});this._replaceShare(s.share),this._toast("\u5DF2\u4FDD\u5B58","ok");let r={url:s.share.url,png:null};try{r=await this.hass.callWS({type:"ha_share/qr",share_id:s.share.id})}catch{}this._draft=null,this._view="list",this._qrData={name:s.share.name,url:r.url||s.share.url,png:r.png}}catch(s){this._toast("\u4FDD\u5B58\u5931\u8D25\uFF1A"+b(s),"error")}finally{this._busy=!1}}_notifyOptions(){let t=this.hass&&this.hass.services&&this.hass.services.notify||{};return Object.keys(t).filter(e=>e!=="reload").map(e=>"notify."+e).sort()}_startEditSettings(){this._settingsDraft={...this._settings}}async _saveSettings(){let t=this._settingsDraft;this._busy=!0;try{let e=await this.hass.callWS({type:"ha_share/settings/save",settings:t});this._settings=e.settings,this._effBase=e.effective_base_url||"",this._toast("\u8BBE\u7F6E\u5DF2\u4FDD\u5B58","ok")}catch(e){this._toast("\u4FDD\u5B58\u5931\u8D25\uFF1A"+b(e),"error")}finally{this._busy=!1}}async _checkUrl(){let t=(this._settingsDraft.base_url||this._effBase||"").trim();if(!t){this._toast("\u8BF7\u5148\u586B\u5199\u5916\u7F51\u57FA\u7840\u5730\u5740","error");return}this._busy=!0;try{let e=await this.hass.callWS({type:"ha_share/check_url",url:t});e.ok?this._toast(`\u8FDE\u901A\u6B63\u5E38\uFF08HTTP ${e.status}\uFF09`,"ok"):this._toast("\u81EA\u68C0\u5931\u8D25\uFF1A"+b(e.error),"error")}catch(e){this._toast("\u81EA\u68C0\u5931\u8D25\uFF1A"+b(e),"error")}finally{this._busy=!1}}async _queryLogs(){let t=this._logFilter;this._busy=!0;try{let e=await this.hass.callWS({type:"ha_share/logs/query",share_id:t.share_id||void 0,start:t.start?t.start+"T00:00:00":void 0,end:t.end?t.end+"T23:59:59":void 0,limit:500});this._logs=e.logs,this._logTotal=e.total}catch(e){this._toast("\u67E5\u8BE2\u5931\u8D25\uFF1A"+b(e),"error")}finally{this._busy=!1}}_exportCsv(){if(!this._logs.length){this._toast("\u5F53\u524D\u6CA1\u6709\u53EF\u5BFC\u51FA\u7684\u65E5\u5FD7","error");return}let t=["\u65F6\u95F4","IP","\u5206\u4EAB","\u4E8B\u4EF6","\u5B9E\u4F53","\u52A8\u4F5C","\u64CD\u4F5C\u524D\u5269\u4F59\u6B21\u6570","\u8BE6\u60C5"],e=this._logs.map(n=>[n.t||"",n.ip||"",n.share_name||"",vt[n.event]||n.event||"",n.entity_id||"",n.action||"",n.remaining_before!=null?String(n.remaining_before):"",n.detail||""]),i=[t,...e].map(n=>n.map(d=>`"${String(d).replace(/"/g,'""')}"`).join(",")).join(`\r
-`),s=new Blob(["\uFEFF"+i],{type:"text/csv;charset=utf-8"}),r=document.createElement("a");r.href=URL.createObjectURL(s),r.download="ha_share_logs.csv",r.click(),setTimeout(()=>URL.revokeObjectURL(r.href),3e3)}render(){return this.hass?o`
+var At=Object.defineProperty;var St=(r,t,e)=>t in r?At(r,t,{enumerable:!0,configurable:!0,writable:!0,value:e}):r[t]=e;var I=(r,t,e)=>St(r,typeof t!="symbol"?t+"":t,e);var L=globalThis,j=L.ShadowRoot&&(L.ShadyCSS===void 0||L.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,B=Symbol(),et=new WeakMap,E=class{constructor(t,e,s){if(this._$cssResult$=!0,s!==B)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(j&&t===void 0){let s=e!==void 0&&e.length===1;s&&(t=et.get(e)),t===void 0&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),s&&et.set(e,t))}return t}toString(){return this.cssText}},st=r=>new E(typeof r=="string"?r:r+"",void 0,B),W=(r,...t)=>{let e=r.length===1?r[0]:t.reduce((s,i,a)=>s+(n=>{if(n._$cssResult$===!0)return n.cssText;if(typeof n=="number")return n;throw Error("Value passed to 'css' function must be a 'css' function result: "+n+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+r[a+1],r[0]);return new E(e,r,B)},it=(r,t)=>{if(j)r.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of t){let s=document.createElement("style"),i=L.litNonce;i!==void 0&&s.setAttribute("nonce",i),s.textContent=e.cssText,r.appendChild(s)}},V=j?r=>r:r=>r instanceof CSSStyleSheet?(t=>{let e="";for(let s of t.cssRules)e+=s.cssText;return st(e)})(r):r;var{is:zt,defineProperty:Et,getOwnPropertyDescriptor:Ct,getOwnPropertyNames:Pt,getOwnPropertySymbols:Ut,getPrototypeOf:Tt}=Object,f=globalThis,at=f.trustedTypes,Nt=at?at.emptyScript:"",qt=f.reactiveElementPolyfillSupport,C=(r,t)=>r,F={toAttribute(r,t){switch(t){case Boolean:r=r?Nt:null;break;case Object:case Array:r=r==null?r:JSON.stringify(r)}return r},fromAttribute(r,t){let e=r;switch(t){case Boolean:e=r!==null;break;case Number:e=r===null?null:Number(r);break;case Object:case Array:try{e=JSON.parse(r)}catch{e=null}}return e}},nt=(r,t)=>!zt(r,t),rt={attribute:!0,type:String,converter:F,reflect:!1,useDefault:!1,hasChanged:nt};Symbol.metadata??(Symbol.metadata=Symbol("metadata")),f.litPropertyMetadata??(f.litPropertyMetadata=new WeakMap);var m=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??(this.l=[])).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=rt){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let s=Symbol(),i=this.getPropertyDescriptor(t,s,e);i!==void 0&&Et(this.prototype,t,i)}}static getPropertyDescriptor(t,e,s){let{get:i,set:a}=Ct(this.prototype,t)??{get(){return this[e]},set(n){this[e]=n}};return{get:i,set(n){let d=i?.call(this);a?.call(this,n),this.requestUpdate(t,d,s)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??rt}static _$Ei(){if(this.hasOwnProperty(C("elementProperties")))return;let t=Tt(this);t.finalize(),t.l!==void 0&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(C("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(C("properties"))){let e=this.properties,s=[...Pt(e),...Ut(e)];for(let i of s)this.createProperty(i,e[i])}let t=this[Symbol.metadata];if(t!==null){let e=litPropertyMetadata.get(t);if(e!==void 0)for(let[s,i]of e)this.elementProperties.set(s,i)}this._$Eh=new Map;for(let[e,s]of this.elementProperties){let i=this._$Eu(e,s);i!==void 0&&this._$Eh.set(i,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t)){let s=new Set(t.flat(1/0).reverse());for(let i of s)e.unshift(V(i))}else t!==void 0&&e.push(V(t));return e}static _$Eu(t,e){let s=e.attribute;return s===!1?void 0:typeof s=="string"?s:typeof t=="string"?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??(this._$EO=new Set)).add(t),this.renderRoot!==void 0&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map,e=this.constructor.elementProperties;for(let s of e.keys())this.hasOwnProperty(s)&&(t.set(s,this[s]),delete this[s]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return it(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??(this.renderRoot=this.createRenderRoot()),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,s){this._$AK(t,s)}_$ET(t,e){let s=this.constructor.elementProperties.get(t),i=this.constructor._$Eu(t,s);if(i!==void 0&&s.reflect===!0){let a=(s.converter?.toAttribute!==void 0?s.converter:F).toAttribute(e,s.type);this._$Em=t,a==null?this.removeAttribute(i):this.setAttribute(i,a),this._$Em=null}}_$AK(t,e){let s=this.constructor,i=s._$Eh.get(t);if(i!==void 0&&this._$Em!==i){let a=s.getPropertyOptions(i),n=typeof a.converter=="function"?{fromAttribute:a.converter}:a.converter?.fromAttribute!==void 0?a.converter:F;this._$Em=i;let d=n.fromAttribute(e,a.type);this[i]=d??this._$Ej?.get(i)??d,this._$Em=null}}requestUpdate(t,e,s,i=!1,a){if(t!==void 0){let n=this.constructor;if(i===!1&&(a=this[t]),s??(s=n.getPropertyOptions(t)),!((s.hasChanged??nt)(a,e)||s.useDefault&&s.reflect&&a===this._$Ej?.get(t)&&!this.hasAttribute(n._$Eu(t,s))))return;this.C(t,e,s)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(t,e,{useDefault:s,reflect:i,wrapped:a},n){s&&!(this._$Ej??(this._$Ej=new Map)).has(t)&&(this._$Ej.set(t,n??e??this[t]),a!==!0||n!==void 0)||(this._$AL.has(t)||(this.hasUpdated||s||(e=void 0),this._$AL.set(t,e)),i===!0&&this._$Em!==t&&(this._$Eq??(this._$Eq=new Set)).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let t=this.scheduleUpdate();return t!=null&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??(this.renderRoot=this.createRenderRoot()),this._$Ep){for(let[i,a]of this._$Ep)this[i]=a;this._$Ep=void 0}let s=this.constructor.elementProperties;if(s.size>0)for(let[i,a]of s){let{wrapped:n}=a,d=this[i];n!==!0||this._$AL.has(i)||d===void 0||this.C(i,void 0,a,d)}}let t=!1,e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(s=>s.hostUpdate?.()),this.update(e)):this._$EM()}catch(s){throw t=!1,this._$EM(),s}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&(this._$Eq=this._$Eq.forEach(e=>this._$ET(e,this[e]))),this._$EM()}updated(t){}firstUpdated(t){}};m.elementStyles=[],m.shadowRootOptions={mode:"open"},m[C("elementProperties")]=new Map,m[C("finalized")]=new Map,qt?.({ReactiveElement:m}),(f.reactiveElementVersions??(f.reactiveElementVersions=[])).push("2.1.2");var U=globalThis,ot=r=>r,R=U.trustedTypes,lt=R?R.createPolicy("lit-html",{createHTML:r=>r}):void 0,bt="$lit$",x=`lit$${Math.random().toFixed(9).slice(2)}$`,vt="?"+x,Mt=`<${vt}>`,y=document,T=()=>y.createComment(""),N=r=>r===null||typeof r!="object"&&typeof r!="function",Z=Array.isArray,Dt=r=>Z(r)||typeof r?.[Symbol.iterator]=="function",K=`[ 	
+\f\r]`,P=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,dt=/-->/g,pt=/>/g,$=RegExp(`>|${K}(?:([^\\s"'>=/]+)(${K}*=${K}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),ct=/'/g,ht=/"/g,gt=/^(?:script|style|textarea|title)$/i,tt=r=>(t,...e)=>({_$litType$:r,strings:t,values:e}),o=tt(1),Xt=tt(2),Gt=tt(3),k=Symbol.for("lit-noChange"),u=Symbol.for("lit-nothing"),ut=new WeakMap,w=y.createTreeWalker(y,129);function mt(r,t){if(!Z(r)||!r.hasOwnProperty("raw"))throw Error("invalid template strings array");return lt!==void 0?lt.createHTML(t):t}var Ot=(r,t)=>{let e=r.length-1,s=[],i,a=t===2?"<svg>":t===3?"<math>":"",n=P;for(let d=0;d<e;d++){let l=r[d],c,h,p=-1,b=0;for(;b<l.length&&(n.lastIndex=b,h=n.exec(l),h!==null);)b=n.lastIndex,n===P?h[1]==="!--"?n=dt:h[1]!==void 0?n=pt:h[2]!==void 0?(gt.test(h[2])&&(i=RegExp("</"+h[2],"g")),n=$):h[3]!==void 0&&(n=$):n===$?h[0]===">"?(n=i??P,p=-1):h[1]===void 0?p=-2:(p=n.lastIndex-h[2].length,c=h[1],n=h[3]===void 0?$:h[3]==='"'?ht:ct):n===ht||n===ct?n=$:n===dt||n===pt?n=P:(n=$,i=void 0);let v=n===$&&r[d+1].startsWith("/>")?" ":"";a+=n===P?l+Mt:p>=0?(s.push(c),l.slice(0,p)+bt+l.slice(p)+x+v):l+x+(p===-2?d:v)}return[mt(r,a+(r[e]||"<?>")+(t===2?"</svg>":t===3?"</math>":"")),s]},q=class r{constructor({strings:t,_$litType$:e},s){let i;this.parts=[];let a=0,n=0,d=t.length-1,l=this.parts,[c,h]=Ot(t,e);if(this.el=r.createElement(c,s),w.currentNode=this.el.content,e===2||e===3){let p=this.el.content.firstChild;p.replaceWith(...p.childNodes)}for(;(i=w.nextNode())!==null&&l.length<d;){if(i.nodeType===1){if(i.hasAttributes())for(let p of i.getAttributeNames())if(p.endsWith(bt)){let b=h[n++],v=i.getAttribute(p).split(x),A=/([.?@])?(.*)/.exec(b);l.push({type:1,index:a,name:A[2],strings:v,ctor:A[1]==="."?Y:A[1]==="?"?J:A[1]==="@"?X:z}),i.removeAttribute(p)}else p.startsWith(x)&&(l.push({type:6,index:a}),i.removeAttribute(p));if(gt.test(i.tagName)){let p=i.textContent.split(x),b=p.length-1;if(b>0){i.textContent=R?R.emptyScript:"";for(let v=0;v<b;v++)i.append(p[v],T()),w.nextNode(),l.push({type:2,index:++a});i.append(p[b],T())}}}else if(i.nodeType===8)if(i.data===vt)l.push({type:2,index:a});else{let p=-1;for(;(p=i.data.indexOf(x,p+1))!==-1;)l.push({type:7,index:a}),p+=x.length-1}a++}}static createElement(t,e){let s=y.createElement("template");return s.innerHTML=t,s}};function S(r,t,e=r,s){if(t===k)return t;let i=s!==void 0?e._$Co?.[s]:e._$Cl,a=N(t)?void 0:t._$litDirective$;return i?.constructor!==a&&(i?._$AO?.(!1),a===void 0?i=void 0:(i=new a(r),i._$AT(r,e,s)),s!==void 0?(e._$Co??(e._$Co=[]))[s]=i:e._$Cl=i),i!==void 0&&(t=S(r,i._$AS(r,t.values),i,s)),t}var Q=class{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:s}=this._$AD,i=(t?.creationScope??y).importNode(e,!0);w.currentNode=i;let a=w.nextNode(),n=0,d=0,l=s[0];for(;l!==void 0;){if(n===l.index){let c;l.type===2?c=new M(a,a.nextSibling,this,t):l.type===1?c=new l.ctor(a,l.name,l.strings,this,t):l.type===6&&(c=new G(a,this,t)),this._$AV.push(c),l=s[++d]}n!==l?.index&&(a=w.nextNode(),n++)}return w.currentNode=y,i}p(t){let e=0;for(let s of this._$AV)s!==void 0&&(s.strings!==void 0?(s._$AI(t,s,e),e+=s.strings.length-2):s._$AI(t[e])),e++}},M=class r{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,s,i){this.type=2,this._$AH=u,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=s,this.options=i,this._$Cv=i?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return e!==void 0&&t?.nodeType===11&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=S(this,t,e),N(t)?t===u||t==null||t===""?(this._$AH!==u&&this._$AR(),this._$AH=u):t!==this._$AH&&t!==k&&this._(t):t._$litType$!==void 0?this.$(t):t.nodeType!==void 0?this.T(t):Dt(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==u&&N(this._$AH)?this._$AA.nextSibling.data=t:this.T(y.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:s}=t,i=typeof s=="number"?this._$AC(t):(s.el===void 0&&(s.el=q.createElement(mt(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===i)this._$AH.p(e);else{let a=new Q(i,this),n=a.u(this.options);a.p(e),this.T(n),this._$AH=a}}_$AC(t){let e=ut.get(t.strings);return e===void 0&&ut.set(t.strings,e=new q(t)),e}k(t){Z(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,s,i=0;for(let a of t)i===e.length?e.push(s=new r(this.O(T()),this.O(T()),this,this.options)):s=e[i],s._$AI(a),i++;i<e.length&&(this._$AR(s&&s._$AB.nextSibling,i),e.length=i)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let s=ot(t).nextSibling;ot(t).remove(),t=s}}setConnected(t){this._$AM===void 0&&(this._$Cv=t,this._$AP?.(t))}},z=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,s,i,a){this.type=1,this._$AH=u,this._$AN=void 0,this.element=t,this.name=e,this._$AM=i,this.options=a,s.length>2||s[0]!==""||s[1]!==""?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=u}_$AI(t,e=this,s,i){let a=this.strings,n=!1;if(a===void 0)t=S(this,t,e,0),n=!N(t)||t!==this._$AH&&t!==k,n&&(this._$AH=t);else{let d=t,l,c;for(t=a[0],l=0;l<a.length-1;l++)c=S(this,d[s+l],e,l),c===k&&(c=this._$AH[l]),n||(n=!N(c)||c!==this._$AH[l]),c===u?t=u:t!==u&&(t+=(c??"")+a[l+1]),this._$AH[l]=c}n&&!i&&this.j(t)}j(t){t===u?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}},Y=class extends z{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===u?void 0:t}},J=class extends z{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==u)}},X=class extends z{constructor(t,e,s,i,a){super(t,e,s,i,a),this.type=5}_$AI(t,e=this){if((t=S(this,t,e,0)??u)===k)return;let s=this._$AH,i=t===u&&s!==u||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,a=t!==u&&(s===u||i);i&&this.element.removeEventListener(this.name,this,s),a&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}},G=class{constructor(t,e,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=s}get _$AU(){return this._$AM._$AU}_$AI(t){S(this,t)}};var Lt=U.litHtmlPolyfillSupport;Lt?.(q,M),(U.litHtmlVersions??(U.litHtmlVersions=[])).push("3.3.3");var ft=(r,t,e)=>{let s=e?.renderBefore??t,i=s._$litPart$;if(i===void 0){let a=e?.renderBefore??null;s._$litPart$=i=new M(t.insertBefore(T(),a),a,void 0,e??{})}return i._$AI(r),i};var D=globalThis,_=class extends m{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){var e;let t=super.createRenderRoot();return(e=this.renderOptions).renderBefore??(e.renderBefore=t.firstChild),t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=ft(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return k}};_._$litElement$=!0,_.finalized=!0,D.litElementHydrateSupport?.({LitElement:_});var jt=D.litElementPolyfillSupport;jt?.({LitElement:_});(D.litElementVersions??(D.litElementVersions=[])).push("4.2.2");var Rt={light:"\u{1F4A1}",switch:"\u{1F50C}",lock:"\u{1F512}",cover:"\u{1FA9F}",climate:"\u{1F321}\uFE0F",media_player:"\u{1F50A}",fan:"\u{1F300}",sensor:"\u{1F4DF}",binary_sensor:"\u{1F50E}",humidifier:"\u{1F4A8}",water_heater:"\u{1F6BF}",vacuum:"\u{1F916}",button:"\u{1F518}",scene:"\u{1F3AC}",script:"\u{1F4DC}",automation:"\u2699\uFE0F",input_boolean:"\u{1F532}",input_button:"\u{1F518}",input_number:"\u{1F522}",input_select:"\u{1F4CB}",input_text:"\u270D\uFE0F",number:"\u{1F522}",select:"\u{1F4CB}",text:"\u270D\uFE0F",siren:"\u{1F4E2}",valve:"\u{1F527}",alarm_control_panel:"\u{1F6E1}\uFE0F",camera:"\u{1F4F7}",weather:"\u26C5",person:"\u{1F464}",device_tracker:"\u{1F4CD}",update:"\u2B06\uFE0F",todo:"\u{1F4DD}",calendar:"\u{1F4C5}",air_quality:"\u{1F32B}\uFE0F"},yt=r=>r.split(".",1)[0],xt=r=>Rt[yt(r)]||"\u26A1",_t={page_view:"\u8BBF\u95EE\u9875\u9762",password_ok:"\u5BC6\u7801\u6B63\u786E",password_fail:"\u5BC6\u7801\u9519\u8BEF",call_ok:"\u63A7\u5236\u6210\u529F",call_fail:"\u63A7\u5236\u5931\u8D25",blocked:"\u88AB\u62E6\u622A"},Ht={grid:"\u5206\u533A\u7F51\u683C",cards:"\u5355\u5217\u5927\u5361",compact:"\u7D27\u51D1\u6A21\u5F0F"},It={s:"\u5C0F\u5361\u7247",m:"\u4E2D\u5361\u7247",l:"\u5927\u5361\u7247"},Bt={solid:"\u5B9E\u5FC3",outline:"\u63CF\u8FB9",glass:"\u6BDB\u73BB\u7483"},Wt=["\u{1F4A1}","\u{1F50C}","\u{1F512}","\u{1FA9F}","\u{1F321}\uFE0F","\u{1F50A}","\u{1F300}","\u{1F4DF}","\u{1F6AA}","\u{1F6CF}\uFE0F","\u{1F6BF}","\u{1F916}","\u26C5","\u{1F4F7}"],Vt=(r,t)=>{let e=/^#([0-9a-f]{6})$/i.exec(String(r||"").trim());if(!e)return r;let s=parseInt(e[1],16);return`rgba(${s>>16&255},${s>>8&255},${s&255},${t})`},H=r=>{if(!r)return"\u2014";let t=new Date(r);return isNaN(t)?r:t.toLocaleString("zh-CN",{hour12:!1})},$t=r=>{if(!r)return"";let t=new Date(r);if(isNaN(t))return"";let e=s=>String(s).padStart(2,"0");return`${t.getFullYear()}-${e(t.getMonth()+1)}-${e(t.getDate())}T${e(t.getHours())}:${e(t.getMinutes())}`},g=r=>String(r??""),wt=new Set(["friendly_name","icon","entity_picture","assumed_state","restored","supported_features","device_class","state_class","editable","code_format","changed_by","entity_id"]),O=class extends _{constructor(){super(),this.narrow=!1,this._view="list",this._shares=[],this._settings=null,this._effBase="",this._draft=null,this._pickerQuery="",this._qrData=null,this._confirm=null,this._toastMsg=null,this._busy=!1,this._settingsDraft=null,this._logs=[],this._pwVisible=!1,this._logTotal=0,this._logFilter={share_id:"",start:"",end:""},this._toastTimer=null,this._dragIdx=-1,this._sel=-1,this._dznTab="global",this._pvWide=!1}firstUpdated(){this._loadAll()}async _loadAll(){if(this.hass)try{let[t,e]=await Promise.all([this.hass.callWS({type:"ha_share/settings/get"}),this.hass.callWS({type:"ha_share/shares/list"})]);this._settings=t.settings,this._effBase=t.effective_base_url||"",this._shares=e.shares}catch(t){this._toast("\u52A0\u8F7D\u5931\u8D25\uFF1A"+g(t),"error")}}_toast(t,e){this._toastMsg={text:t,type:e||""},clearTimeout(this._toastTimer),this._toastTimer=setTimeout(()=>{this._toastMsg=null},2600)}async _copy(t){if(t)try{await navigator.clipboard.writeText(t),this._toast("\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F","ok")}catch{let s=document.createElement("textarea");s.value=t,document.body.appendChild(s),s.select();try{document.execCommand("copy"),this._toast("\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F","ok")}catch{this._toast("\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u624B\u52A8\u590D\u5236","error")}s.remove()}}_askConfirm(t,e,s,i){this._confirm={title:t,text:e,okLabel:s,onOk:i}}_statusOf(t){if(!t.enabled)return{text:"\u5DF2\u505C\u7528",cls:"st-gray"};let e=new Date;return t.start_time&&new Date(t.start_time)>e?{text:"\u672A\u5F00\u59CB",cls:"st-warn"}:t.end_time&&new Date(t.end_time)<e?{text:"\u5DF2\u8FC7\u671F",cls:"st-err"}:{text:"\u8FDB\u884C\u4E2D",cls:"st-ok"}}async _toggleShare(t){try{let e=await this.hass.callWS({type:"ha_share/shares/toggle",share_id:t.id,enabled:!t.enabled});this._replaceShare(e.share),this._toast(t.enabled?"\u5DF2\u505C\u7528\u8BE5\u5206\u4EAB":"\u5DF2\u542F\u7528\u8BE5\u5206\u4EAB","ok")}catch(e){this._toast("\u64CD\u4F5C\u5931\u8D25\uFF1A"+g(e),"error")}}async _deleteShare(t){this._askConfirm("\u5220\u9664\u5206\u4EAB",`\u786E\u5B9A\u5220\u9664\u300C${t.name}\u300D\uFF1F\u8BE5\u64CD\u4F5C\u4E0D\u53EF\u6062\u590D\uFF0C\u94FE\u63A5\u7ACB\u5373\u5931\u6548\u3002`,"\u5220\u9664",async()=>{try{await this.hass.callWS({type:"ha_share/shares/delete",share_id:t.id}),this._shares=this._shares.filter(e=>e.id!==t.id),this._toast("\u5DF2\u5220\u9664","ok")}catch(e){this._toast("\u5220\u9664\u5931\u8D25\uFF1A"+g(e),"error")}})}async _resetCounters(t){this._askConfirm("\u91CD\u7F6E\u64CD\u4F5C\u6B21\u6570",`\u5C06\u300C${t.name}\u300D\u5185\u6240\u6709\u53EF\u63A7\u5B9E\u4F53\u7684\u5269\u4F59\u6B21\u6570\u6062\u590D\u4E3A\u4E0A\u9650\u3002`,"\u91CD\u7F6E",async()=>{try{let e=await this.hass.callWS({type:"ha_share/shares/reset_counters",share_id:t.id});this._replaceShare(e.share),this._toast("\u5DF2\u91CD\u7F6E\u5168\u90E8\u8BA1\u6570","ok")}catch(e){this._toast("\u64CD\u4F5C\u5931\u8D25\uFF1A"+g(e),"error")}})}_replaceShare(t){let e=this._shares.findIndex(s=>s.id===t.id);e>=0?this._shares[e]=t:this._shares.push(t),this._shares=[...this._shares]}async _showQr(t){try{let e=await this.hass.callWS({type:"ha_share/qr",share_id:t.id});this._qrData={name:t.name,url:e.url,png:e.png}}catch(e){this._qrData={name:t.name,url:t.url||null,png:null,error:String(e)}}}_newDraft(){return{id:null,name:"",description:"",start:"",end:"",poll:"",entities:[],hasPassword:!1,newPassword:"",clearPassword:!1,ui:{theme:"light",layout:"grid",show_ids:!0,card_size:"m",card_radius:20,card_style:"solid",page_bg:"",card_bg:"",text_color:"",accent:"",title:"",footer:""}}}_draftFromShare(t){return{id:t.id,name:t.name||"",description:t.description||"",start:$t(t.start_time),end:$t(t.end_time),poll:t.poll_interval!=null?String(t.poll_interval):"",entities:(t.entities||[]).map(e=>({entity_id:e.entity_id,name:e.name||e.entity_id,icon:e.icon||"",mode:e.mode||"read",limitMode:e.limit==null?"unlimited":e.limit===1?"once":"n",limit:e.limit!=null?String(e.limit):"3",showAttrs:e.attrs?"custom":e.show_attrs!==!1?"all":"none",attrs:[...e.attrs||[]],attrNames:{...e.attr_names||{}},remaining:e.remaining,section:e.section||"",span:e.span||1})),hasPassword:!!t.has_password,newPassword:"",clearPassword:!1,ui:{theme:t.ui&&t.ui.theme||"light",layout:t.ui&&t.ui.layout||"grid",show_ids:t.ui?t.ui.show_ids!==!1:!0,card_size:t.ui&&t.ui.card_size||"m",card_radius:t.ui&&t.ui.card_radius!=null?t.ui.card_radius:20,card_style:t.ui&&t.ui.card_style||"solid",page_bg:t.ui&&t.ui.page_bg||"",card_bg:t.ui&&t.ui.card_bg||"",text_color:t.ui&&t.ui.text_color||"",accent:t.ui&&t.ui.accent||"",title:t.ui&&t.ui.title||"",footer:t.ui&&t.ui.footer||""}}}_entityAttrKeys(t){let e=this.hass&&this.hass.states&&this.hass.states[t];return!e||!e.attributes?[]:Object.keys(e.attributes).filter(s=>!wt.has(s))}_pickerResults(){if(!this.hass||!this.hass.states)return[];let t=this._pickerQuery.trim().toLowerCase(),e=Object.keys(this.hass.states),s=t?e.filter(i=>i.toLowerCase().includes(t)||String(this.hass.states[i].attributes?.friendly_name||"").toLowerCase().includes(t)):e;return s.sort(),s.slice(0,80)}_iconTpl(t,e){let s=String(e||"").trim(),i=this.hass&&this.hass.states&&this.hass.states[t],a=s||i&&i.attributes&&i.attributes.icon||"";return a.startsWith("mdi:")?o`<ha-icon class="ic" .icon=${a}></ha-icon>`:s?o`<span class="ic">${s}</span>`:o`<span class="ic">${xt(t)}</span>`}_dragStart(t,e){if(!this._draft)return;t.preventDefault(),this._dragIdx=e,this.requestUpdate();let s=a=>{let n=this.renderRoot,d=n&&n.elementFromPoint?n.elementFromPoint(a.clientX,a.clientY):document.elementFromPoint(a.clientX,a.clientY),l=d&&d.closest?d.closest("[data-idx]"):null;if(!l)return;let c=Number(l.getAttribute("data-idx"));if(Number.isNaN(c)||c===this._dragIdx)return;let h=this._draft.entities,[p]=h.splice(this._dragIdx,1);h.splice(c,0,p),this._dragIdx=c,this.requestUpdate()},i=()=>{window.removeEventListener("pointermove",s),window.removeEventListener("pointerup",i),window.removeEventListener("pointercancel",i),document.body.style.userSelect="",this._dragIdx=-1,this.requestUpdate()};window.addEventListener("pointermove",s),window.addEventListener("pointerup",i),window.addEventListener("pointercancel",i),document.body.style.userSelect="none"}_togglePick(t){let e=this._draft,s=e.entities.findIndex(i=>i.entity_id===t);if(s>=0)e.entities.splice(s,1);else{let i=this.hass.states[t];e.entities.push({entity_id:t,name:i?.attributes?.friendly_name||t,icon:"",mode:"read",limitMode:"unlimited",limit:"3",showAttrs:"all",attrs:[],attrNames:{},remaining:null,section:"",span:1})}this.requestUpdate()}async _saveShare(){let t=this._draft;if(!t.name.trim()){this._toast("\u8BF7\u586B\u5199\u5206\u4EAB\u540D\u79F0","error");return}if(!t.entities.length){this._toast("\u8BF7\u81F3\u5C11\u9009\u62E9\u4E00\u4E2A\u5B9E\u4F53","error");return}if(t.start&&t.end&&new Date(t.start)>new Date(t.end)){this._toast("\u5F00\u59CB\u65F6\u95F4\u4E0D\u80FD\u665A\u4E8E\u7ED3\u675F\u65F6\u95F4","error");return}let e=t.entities.map(i=>({entity_id:i.entity_id,mode:i.mode,limit:i.limitMode==="unlimited"?null:i.limitMode==="once"?1:Math.max(1,parseInt(i.limit,10)||1),icon:i.icon||null,show_attrs:i.showAttrs!=="none",attrs:i.showAttrs==="custom"?[...i.attrs||[]]:null,attr_names:i.attrNames&&Object.keys(i.attrNames).length?{...i.attrNames}:null,section:i.section||"",span:Number(i.span)||1})),s={name:t.name.trim(),description:t.description.trim(),start_time:t.start||null,end_time:t.end||null,poll_interval:t.poll?Math.max(2,Math.min(10,parseInt(t.poll,10)||5)):null,entities:e,ui:t.ui};t.id&&(s.id=t.id),t.newPassword&&(s.password=t.newPassword),t.clearPassword&&(s.clear_password=!0),this._busy=!0;try{let i=await this.hass.callWS({type:"ha_share/shares/save",share:s});this._replaceShare(i.share),this._toast("\u5DF2\u4FDD\u5B58","ok");let a={url:i.share.url,png:null};try{a=await this.hass.callWS({type:"ha_share/qr",share_id:i.share.id})}catch{}this._draft=null,this._view="list",this._sel=-1,this._qrData={name:i.share.name,url:a.url||i.share.url,png:a.png}}catch(i){this._toast("\u4FDD\u5B58\u5931\u8D25\uFF1A"+g(i),"error")}finally{this._busy=!1}}_notifyOptions(){let t=this.hass&&this.hass.services&&this.hass.services.notify||{};return Object.keys(t).filter(e=>e!=="reload").map(e=>"notify."+e).sort()}_startEditSettings(){this._settingsDraft={...this._settings}}async _saveSettings(){let t=this._settingsDraft;this._busy=!0;try{let e=await this.hass.callWS({type:"ha_share/settings/save",settings:t});this._settings=e.settings,this._effBase=e.effective_base_url||"",this._toast("\u8BBE\u7F6E\u5DF2\u4FDD\u5B58","ok")}catch(e){this._toast("\u4FDD\u5B58\u5931\u8D25\uFF1A"+g(e),"error")}finally{this._busy=!1}}async _checkUrl(){let t=(this._settingsDraft.base_url||this._effBase||"").trim();if(!t){this._toast("\u8BF7\u5148\u586B\u5199\u5916\u7F51\u57FA\u7840\u5730\u5740","error");return}this._busy=!0;try{let e=await this.hass.callWS({type:"ha_share/check_url",url:t});e.ok?this._toast(`\u8FDE\u901A\u6B63\u5E38\uFF08HTTP ${e.status}\uFF09`,"ok"):this._toast("\u81EA\u68C0\u5931\u8D25\uFF1A"+g(e.error),"error")}catch(e){this._toast("\u81EA\u68C0\u5931\u8D25\uFF1A"+g(e),"error")}finally{this._busy=!1}}async _queryLogs(){let t=this._logFilter;this._busy=!0;try{let e=await this.hass.callWS({type:"ha_share/logs/query",share_id:t.share_id||void 0,start:t.start?t.start+"T00:00:00":void 0,end:t.end?t.end+"T23:59:59":void 0,limit:500});this._logs=e.logs,this._logTotal=e.total}catch(e){this._toast("\u67E5\u8BE2\u5931\u8D25\uFF1A"+g(e),"error")}finally{this._busy=!1}}_exportCsv(){if(!this._logs.length){this._toast("\u5F53\u524D\u6CA1\u6709\u53EF\u5BFC\u51FA\u7684\u65E5\u5FD7","error");return}let t=["\u65F6\u95F4","IP","\u5206\u4EAB","\u4E8B\u4EF6","\u5B9E\u4F53","\u52A8\u4F5C","\u64CD\u4F5C\u524D\u5269\u4F59\u6B21\u6570","\u8BE6\u60C5"],e=this._logs.map(n=>[n.t||"",n.ip||"",n.share_name||"",_t[n.event]||n.event||"",n.entity_id||"",n.action||"",n.remaining_before!=null?String(n.remaining_before):"",n.detail||""]),s=[t,...e].map(n=>n.map(d=>`"${String(d).replace(/"/g,'""')}"`).join(",")).join(`\r
+`),i=new Blob(["\uFEFF"+s],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(i),a.download="ha_share_logs.csv",a.click(),setTimeout(()=>URL.revokeObjectURL(a.href),3e3)}render(){return this.hass?o`
       <div class="wrap">
-        ${this._view==="edit"?this._renderEdit():this._renderTabs()}
+        ${this._view==="edit"?this._renderEdit():this._view==="design"?this._renderDesign():this._renderTabs()}
         ${this._view==="list"?this._renderList():""}
         ${this._view==="logs"?this._renderLogs():""}
         ${this._view==="settings"?this._renderSettings():""}
@@ -15,9 +15,9 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
       <h1>🔗 HA Share</h1>
       <p class="sub">实体临时分享网关 · 外网基础地址：${this._effBase||"\u672A\u914D\u7F6E\uFF08\u5728\u5168\u5C40\u8BBE\u7F6E\u4E2D\u586B\u5199\uFF09"}</p>
       <div class="tabs">
-        ${t.map(([e,i])=>o`
+        ${t.map(([e,s])=>o`
           <button class="tab ${this._view===e?"active":""}" @click=${()=>{this._view=e,e==="settings"&&!this._settingsDraft&&this._startEditSettings()}}>
-            ${i}
+            ${s}
           </button>`)}
       </div>
     `}_renderList(){return o`
@@ -26,17 +26,17 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
       </div>
       ${this._shares.length===0?o`<div class="card"><div class="empty">还没有分享任务，点击右上角「新建分享」创建</div></div>`:""}
       ${this._shares.map(t=>this._renderShareCard(t))}
-    `}_renderShareCard(t){let e=this._statusOf(t),i=(t.entities||[]).filter(n=>n.mode==="control"),s=i.map(n=>n.limit==null?"\u221E":`${n.remaining??n.limit}/${n.limit}`).join(" \xB7 "),r=t.start_time||t.end_time?`${t.start_time?j(t.start_time):"\u4E0D\u9650"} ~ ${t.end_time?j(t.end_time):"\u4E0D\u9650"}`:"\u6C38\u4E45\u6709\u6548";return o`
+    `}_renderShareCard(t){let e=this._statusOf(t),s=(t.entities||[]).filter(n=>n.mode==="control"),i=s.map(n=>n.limit==null?"\u221E":`${n.remaining??n.limit}/${n.limit}`).join(" \xB7 "),a=t.start_time||t.end_time?`${t.start_time?H(t.start_time):"\u4E0D\u9650"} ~ ${t.end_time?H(t.end_time):"\u4E0D\u9650"}`:"\u6C38\u4E45\u6709\u6548";return o`
       <div class="card">
         <div class="share-head">
           <p class="share-name">${t.name}</p>
           <span class="st ${e.cls}">${e.text}</span>
         </div>
         <div class="share-meta">
-          <div>${t.entities.length} 个实体（${i.length} 个可控制）</div>
-          <div>创建于 <span class="nw">${j(t.created_at)}</span></div>
-          <div>有效期：${r}${t.has_password?" \xB7 \u{1F510} \u5BC6\u7801\u4FDD\u62A4":""}</div>
-          ${s?o`<div>剩余次数：${s}</div>`:""}
+          <div>${t.entities.length} 个实体（${s.length} 个可控制）</div>
+          <div>创建于 <span class="nw">${H(t.created_at)}</span></div>
+          <div>有效期：${a}${t.has_password?" \xB7 \u{1F510} \u5BC6\u7801\u4FDD\u62A4":""}</div>
+          ${i?o`<div>剩余次数：${i}</div>`:""}
         </div>
         ${t.url?o`
           <div class="url-row">
@@ -48,7 +48,7 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
           <button class="btn small" @click=${()=>this._showQr(t)}>二维码</button>
           ${t.url?o`<button class="btn small" @click=${()=>window.open(t.url,"_blank")}>预览</button>`:""}
           <button class="btn small" @click=${()=>this._toggleShare(t)}>${t.enabled?"\u505C\u7528":"\u542F\u7528"}</button>
-          ${i.length?o`<button class="btn small" @click=${()=>this._resetCounters(t)}>重置计数</button>`:""}
+          ${s.length?o`<button class="btn small" @click=${()=>this._resetCounters(t)}>重置计数</button>`:""}
           <button class="btn small danger" @click=${()=>this._deleteShare(t)}>删除</button>
         </div>
       </div>
@@ -70,11 +70,11 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
         <input type="text" placeholder="搜索实体名称或 ID…" .value=${this._pickerQuery}
           @input=${e=>{this._pickerQuery=e.target.value}} />
         <div class="picker-list">
-          ${this._pickerResults().map(e=>{let i=this.hass.states[e],s=t.entities.some(r=>r.entity_id===e);return o`
+          ${this._pickerResults().map(e=>{let s=this.hass.states[e],i=t.entities.some(a=>a.entity_id===e);return o`
               <div class="pick-row" @click=${()=>this._togglePick(e)}>
-                <input type="checkbox" class="cb" .checked=${s} @click=${r=>r.stopPropagation()} @change=${()=>this._togglePick(e)} />
+                <input type="checkbox" class="cb" .checked=${i} @click=${a=>a.stopPropagation()} @change=${()=>this._togglePick(e)} />
                 ${this._iconTpl(e)}
-                <span class="grow">${i?.attributes?.friendly_name||e}</span>
+                <span class="grow">${s?.attributes?.friendly_name||e}</span>
                 <span class="eid mono">${e}</span>
               </div>`})}
           ${this._pickerResults().length===0?o`<div class="pick-row" style="color:var(--hs-muted)">没有匹配的实体</div>`:""}
@@ -92,10 +92,10 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
                 <th>实体</th><th>权限</th><th>次数上限</th><th>分区</th><th>宽度</th><th title="访客页卡片左侧图标：可填 emoji（如 💡）或 mdi 图标名，留空自动使用实体自身图标">图标</th><th>属性</th><th></th>
               </tr></thead>
               <tbody>
-                ${t.entities.map((e,i)=>o`
-                  <tr data-idx=${i} class=${this._dragIdx===i?"dragging":""}>
+                ${t.entities.map((e,s)=>o`
+                  <tr data-idx=${s} class=${this._dragIdx===s?"dragging":""}>
                     <td class="drag-cell">
-                      <span class="drag-handle" title="拖动排序" @pointerdown=${s=>this._dragStart(s,i)}>⠿</span>
+                      <span class="drag-handle" title="拖动排序" @pointerdown=${i=>this._dragStart(i,s)}>⠿</span>
                     </td>
                     <td class="ent-cell">
                       <div class="ent-name">${this._iconTpl(e.entity_id,e.icon)}<span>${e.name}</span></div>
@@ -103,7 +103,7 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
                       ${e.remaining!=null?o`<div class="rem">剩余 ${e.remaining} 次</div>`:""}
                     </td>
                     <td data-l="权限">
-                      <select .value=${e.mode} @change=${s=>{e.mode=s.target.value,this.requestUpdate()}}>
+                      <select .value=${e.mode} @change=${i=>{e.mode=i.target.value,this.requestUpdate()}}>
                         <option value="read">只读</option>
                         <option value="control">允许控制</option>
                       </select>
@@ -111,33 +111,33 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
                     <td data-l="次数上限">
                       ${e.mode==="control"?o`
                         <div class="etab-ctl">
-                          <select .value=${e.limitMode} @change=${s=>{e.limitMode=s.target.value,this.requestUpdate()}}>
+                          <select .value=${e.limitMode} @change=${i=>{e.limitMode=i.target.value,this.requestUpdate()}}>
                             <option value="unlimited">不限次数</option>
                             <option value="once">仅 1 次</option>
                             <option value="n">限定 N 次</option>
                           </select>
                           ${e.limitMode==="n"?o`
                             <input type="number" min="1" max="999" .value=${e.limit}
-                              @input=${s=>{e.limit=s.target.value}} />`:""}
+                              @input=${i=>{e.limit=i.target.value}} />`:""}
                         </div>`:o`<span class="etab-ctl">—</span>`}
                     </td>
                     <td data-l="分区">
                       <input type="text" list="hs-sections" placeholder="留空不分组" .value=${e.section||""}
-                        @input=${s=>{e.section=s.target.value}} />
+                        @input=${i=>{e.section=i.target.value}} />
                     </td>
                     <td data-l="宽度">
                       <select .value=${String(e.span||1)}
-                        @change=${s=>{e.span=parseInt(s.target.value,10)||1,this.requestUpdate()}}>
+                        @change=${i=>{e.span=parseInt(i.target.value,10)||1,this.requestUpdate()}}>
                         <option value="1">1 列</option>
                         <option value="2">2 列</option>
                         <option value="3">整行</option>
                       </select>
                     </td>
                     <td data-l="图标"><input type="text" placeholder="留空用默认" .value=${e.icon}
-                      @input=${s=>{e.icon=s.target.value}} /></td>
+                      @input=${i=>{e.icon=i.target.value}} /></td>
                     <td data-l="属性">
                       <select .value=${e.showAttrs}
-                        @change=${s=>{e.showAttrs=s.target.value,e.showAttrs==="custom"&&!(e.attrs||[]).length&&(e.attrs=this._entityAttrKeys(e.entity_id)),this.requestUpdate()}}>
+                        @change=${i=>{e.showAttrs=i.target.value,e.showAttrs==="custom"&&!(e.attrs||[]).length&&(e.attrs=this._entityAttrKeys(e.entity_id)),this.requestUpdate()}}>
                         <option value="all">展示全部</option>
                         <option value="custom">自定义选择</option>
                         <option value="none">不展示</option>
@@ -149,13 +149,13 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
                   <tr class="attr-cfg"><td colspan="9">
                     <div class="attr-cfg-box">
                       <div class="hint">勾选要在访客页展示的属性；右侧输入框可自定义属性显示名称。</div>
-                      ${this._entityAttrKeys(e.entity_id).map(s=>o`
+                      ${this._entityAttrKeys(e.entity_id).map(i=>o`
                         <label class="attr-cfg-row">
-                          <input type="checkbox" class="cb" .checked=${(e.attrs||[]).includes(s)}
-                            @change=${r=>{r.target.checked?(e.attrs=e.attrs||[]).push(s):e.attrs=(e.attrs||[]).filter(n=>n!==s),this.requestUpdate()}} />
-                          <span class="mono" title=${s}>${s}</span>
-                          <input type="text" placeholder="显示名称（可选）" .value=${(e.attrNames||{})[s]||""}
-                            @input=${r=>{e.attrNames=e.attrNames||{},r.target.value?e.attrNames[s]=r.target.value:delete e.attrNames[s]}} />
+                          <input type="checkbox" class="cb" .checked=${(e.attrs||[]).includes(i)}
+                            @change=${a=>{a.target.checked?(e.attrs=e.attrs||[]).push(i):e.attrs=(e.attrs||[]).filter(n=>n!==i),this.requestUpdate()}} />
+                          <span class="mono" title=${i}>${i}</span>
+                          <input type="text" placeholder="显示名称（可选）" .value=${(e.attrNames||{})[i]||""}
+                            @input=${a=>{e.attrNames=e.attrNames||{},a.target.value?e.attrNames[i]=a.target.value:delete e.attrNames[i]}} />
                         </label>`)}
                       ${this._entityAttrKeys(e.entity_id).length?"":o`<div class="hint">该实体当前没有可配置的属性</div>`}
                     </div>
@@ -202,75 +202,17 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
       </div>
 
       <div class="card">
-        <label class="f">访客页面 UI 自定义</label>
-        <div class="grid2">
-          <div>
-            <label class="f">主题</label>
-            <select .value=${t.ui.theme} @change=${e=>{t.ui.theme=e.target.value,this.requestUpdate()}}>
-              <option value="light">浅色</option>
-              <option value="dark">深色</option>
-            </select>
-          </div>
-          <div>
-            <label class="f">页面标题（留空用分享名称）</label>
-            <input type="text" .value=${t.ui.title} @input=${e=>{t.ui.title=e.target.value}} />
-          </div>
+        <label class="f" style="margin-top:0">访客页面外观</label>
+        <div class="dzn-sum">
+          <span class="st st-gray">${t.ui.theme==="dark"?"\u6DF1\u8272":"\u6D45\u8272"}</span>
+          <span class="st st-gray">${Ht[t.ui.layout||"grid"]||"\u5206\u533A\u7F51\u683C"}</span>
+          <span class="st st-gray">${It[t.ui.card_size||"m"]}</span>
+          <span class="st st-gray">${Bt[t.ui.card_style||"solid"]}</span>
+          <span class="st st-gray">圆角 ${t.ui.card_radius!=null?t.ui.card_radius:20}px</span>
         </div>
-        <label class="f">卡片布局</label>
-        <select .value=${t.ui.layout||"grid"} @change=${e=>{t.ui.layout=e.target.value,this.requestUpdate()}}>
-          <option value="grid">分区网格（类 Lovelace，按分区 + 列宽排列）</option>
-          <option value="cards">单列大卡片</option>
-          <option value="compact">紧凑模式（隐藏次要信息）</option>
-        </select>
-        <div class="hint">分区名在下方实体表格的「分区」列填写，同名实体归入同一分区；宽度可选 1 列 / 2 列 / 整行。</div>
-        <div class="grid2">
-          <div>
-            <label class="f">卡片尺寸</label>
-            <select .value=${t.ui.card_size||"m"} @change=${e=>{t.ui.card_size=e.target.value,this.requestUpdate()}}>
-              <option value="s">小 · 信息紧凑</option>
-              <option value="m">中 · 默认</option>
-              <option value="l">大 · 易点按</option>
-            </select>
-          </div>
-          <div>
-            <label class="f">卡片风格</label>
-            <select .value=${t.ui.card_style||"solid"} @change=${e=>{t.ui.card_style=e.target.value,this.requestUpdate()}}>
-              <option value="solid">实心卡片</option>
-              <option value="outline">描边卡片</option>
-              <option value="glass">毛玻璃</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid2">
-          <div>
-            <label class="f">卡片圆角（0-32 px）</label>
-            <input type="number" min="0" max="32" .value=${t.ui.card_radius!=null?t.ui.card_radius:20}
-              @input=${e=>{t.ui.card_radius=parseInt(e.target.value,10)||0}} />
-          </div>
-          <div>
-            <label class="f">页面背景色</label>
-            ${this._renderColor(t.ui,"page_bg")}
-          </div>
-        </div>
-        <label class="attr-cfg-row" style="margin-top:6px">
-          <input type="checkbox" class="cb" .checked=${t.ui.show_ids!==!1}
-            @change=${e=>{t.ui.show_ids=e.target.checked}} />
-          <span>在卡片副标题显示实体 ID（如 button.tan_ke_300_xxx）</span>
-        </label>
-        <div class="grid2">
-          <div>
-            <label class="f">卡片背景色</label>
-            ${this._renderColor(t.ui,"card_bg")}
-          </div>
-          <div>
-            <label class="f">正文文字颜色</label>
-            ${this._renderColor(t.ui,"text_color")}
-          </div>
-        </div>
-        <label class="f">操作按钮强调色</label>
-        ${this._renderColor(t.ui,"accent")}
-        <label class="f">底部备注文字</label>
-        <input type="text" .value=${t.ui.footer} @input=${e=>{t.ui.footer=e.target.value}} />
+        <button class="btn primary" style="width:100%;margin-top:12px"
+          @click=${()=>this._openDesign()}>🎨 打开可视化设计器</button>
+        <div class="hint">在设计器里可以边看预览边调整：点击卡片改名称 / 图标 / 分区 / 宽度 / 权限，拖动卡片左上角调整顺序，右侧统一设置主题、布局、尺寸、圆角与配色。</div>
       </div>
 
       <div class="row save-bar">
@@ -279,14 +221,212 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
           ${this._busy?"\u4FDD\u5B58\u4E2D\u2026":"\u4FDD\u5B58\u5E76\u751F\u6210\u94FE\u63A5"}
         </button>
       </div>
-    `:o``}_renderColor(t,e){return o`
-      <div class="color-row">
-        <input type="color" .value=${t[e]||"#4f6ef7"}
-          @input=${i=>{t[e]=i.target.value,this.requestUpdate()}} />
-        <span class="mono">${t[e]||"\u4E3B\u9898\u9ED8\u8BA4"}</span>
-        ${t[e]?o`<button class="btn small" @click=${()=>{t[e]="",this.requestUpdate()}}>清除</button>`:""}
+    `:o``}_openDesign(){let t=this._draft;if(t){if(!t.entities.length){this._toast("\u8BF7\u5148\u9009\u62E9\u81F3\u5C11\u4E00\u4E2A\u5B9E\u4F53","error");return}(this._sel<0||this._sel>=t.entities.length)&&(this._sel=0),this._view="design"}}_draftGroups(){let t=[],e=new Map;return(this._draft.entities||[]).forEach((s,i)=>{let a=String(s.section||"").trim(),n=e.get(a);n||(n={title:a,items:[]},e.set(a,n),t.push(n)),n.items.push({e:s,i})}),t}_pvTheme(){let t=this._draft.ui,e=t.theme==="dark",s=t.accent||(e?"#7b9bff":"#3f6bf5");return{dark:e,accent:s,page:t.page_bg||(e?"#0c1117":"#f4f6fb"),card:t.card_bg||(e?"#151c25":"#ffffff"),text:t.text_color||(e?"#e9edf4":"#101828"),muted:e?"#8e9aab":"#667085",line:e?"#232d3a":"#e7ebf2",chip:e?"#1d2631":"#f1f4f9"}}_pvIcon(t){let e=String(t.icon||"").trim(),s=this.hass&&this.hass.states&&this.hass.states[t.entity_id],i=e||s&&s.attributes&&s.attributes.icon||"";return i.startsWith("mdi:")?o`<ha-icon .icon=${i} style="--mdc-icon-size:20px;color:var(--pv-accent)"></ha-icon>`:i||xt(t.entity_id)}_pvAttrs(t){if(t.showAttrs==="none")return[];let e=this.hass&&this.hass.states&&this.hass.states[t.entity_id];return!e||!e.attributes?[]:(t.showAttrs==="custom"?t.attrs||[]:Object.keys(e.attributes).filter(i=>!wt.has(i))).slice(0,4).map(i=>{let a=e.attributes[i];return a!=null&&typeof a=="object"&&(a=JSON.stringify(a)),a=String(a??"\u2014"),a.length>20&&(a=a.slice(0,20)+"\u2026"),[(t.attrNames||{})[i]||i,a]})}_renderPreview(){let t=this._draft,e=t.ui,s=this._pvTheme(),i=e.card_size||"m",a=e.card_radius!=null?Number(e.card_radius):20,n=i==="s"?"11px 13px":i==="l"?"19px 21px":"15px 17px",d=i==="s"?38:i==="l"?54:46,l=i==="s"?"13.5px":i==="l"?"17px":"15.5px",c=[`--pv-page:${s.page}`,`--pv-card:${s.card}`,`--pv-text:${s.text}`,`--pv-muted:${s.muted}`,`--pv-line:${s.line}`,`--pv-chip:${s.chip}`,`--pv-accent:${s.accent}`,`--pv-accent-weak:${Vt(s.accent,.15)}`,`--pv-radius:${a}px`,`--pv-pad:${n}`,`--pv-icon:${d}px`,`--pv-name:${l}`].join(";"),h=this._draftGroups(),p=h.length>1||!!(h[0]&&h[0].title),b=["pv",`pv-style-${e.card_style||"solid"}`,`pv-layout-${e.layout||"grid"}`,this._pvWide?"":"narrow",e.show_ids===!1?"hide-ids":""].filter(Boolean).join(" ");return o`
+      <div class=${b} style=${c}>
+        <div class="pv-head">
+          <h2 class="pv-h1">${e.title||t.name||"\u5206\u4EAB\u9875\u9762"}</h2>
+          ${t.description?o`<p class="pv-desc">${t.description}</p>`:""}
+        </div>
+        ${h.map(v=>o`
+          <section class="pv-sec">
+            ${p?o`<div class="pv-sec-head">
+              <span>${v.title||"\u5176\u4ED6"}</span><b>${v.items.length}</b></div>`:""}
+            <div class="pv-grid">${v.items.map(({e:A,i:kt})=>this._renderPvCard(A,kt))}</div>
+          </section>`)}
+        <div class="pv-foot">${e.footer||""}</div>
       </div>
-    `}_renderSettings(){let t=this._settingsDraft;return t?o`
+    `}_renderPvCard(t,e){let s=this.hass&&this.hass.states&&this.hass.states[t.entity_id],i=!s||s.state!=="unavailable",a=s?s.state==="unavailable"?"\u4E0D\u53EF\u7528":g(s.state):"\u2014",n=i?["on","open","playing","home"].includes(a)?"on":"":"bad",d=Number(t.span)||1,l=d>=3?" spfull":d===2?" sp2":"",c=this._pvAttrs(t),h=t.limitMode==="unlimited"?"":t.remaining!=null?`\u5269 ${t.remaining} \u6B21`:t.limitMode==="once"?"1 \u6B21":`${t.limit||"?"} \u6B21`;return o`
+      <article class="pv-card${l}${this._sel===e?" sel":""}" data-idx=${e}
+        @click=${()=>{this._sel=e,this._dznTab="card"}}>
+        <div class="pv-card-head">
+          <span class="pv-icon">${this._pvIcon(t)}</span>
+          <div class="pv-titles">
+            <div class="pv-name">${t.name||t.entity_id}</div>
+            <div class="pv-sub">${t.entity_id}</div>
+          </div>
+          <div class="pv-right">
+            <span class="pv-chip ${n}">${a}</span>
+            ${h?o`<span class="pv-badge">${h}</span>`:""}
+          </div>
+        </div>
+        ${t.mode==="control"?o`
+          <div class="pv-ctl">
+            <span>开</span><span>关</span>
+            ${["light","cover","climate","media_player","fan"].includes(yt(t.entity_id))?o`<span class="wide">调节</span>`:""}
+          </div>`:""}
+        ${c.length?o`
+          <div class="pv-attrs">${c.map(([p,b])=>o`<span class="pv-attr">${p} <b>${b}</b></span>`)}</div>`:""}
+        <span class="pv-grip" title="拖动排序" @pointerdown=${p=>this._dragStart(p,e)}>⠿</span>
+      </article>
+    `}_renderDesign(){let t=this._draft;return t?o`
+      <div class="back"><button class="btn small" @click=${()=>{this._view="edit"}}>← 返回表单</button></div>
+      <h1>🎨 页面设计器</h1>
+      <p class="sub">左侧是访客页实时预览：点击卡片在右侧编辑，拖动卡片右上角 ⠿ 调整顺序。</p>
+      <datalist id="hs-sections">
+        ${[...new Set(t.entities.map(e=>e.section).filter(Boolean))].map(e=>o`<option value=${e}></option>`)}
+      </datalist>
+      <div class="dzn">
+        <div class="dzn-preview">
+          <div class="pv-bar">
+            <span class="lbl">实时预览 · ${this._pvWide?"\u5BBD\u5C4F":"\u624B\u673A"}</span>
+            <button class="btn small" @click=${()=>{this._pvWide=!1}}>📱</button>
+            <button class="btn small" @click=${()=>{this._pvWide=!0}}>💻</button>
+          </div>
+          <div class="pv-frame ${this._pvWide?"wide":""}">${this._renderPreview()}</div>
+        </div>
+        <div class="dzn-side">
+          <div class="side-card">
+            <div class="seg" style="margin-bottom:14px">
+              <button class=${this._dznTab==="global"?"on":""}
+                @click=${()=>{this._dznTab="global"}}>全局样式</button>
+              <button class=${this._dznTab==="card"?"on":""}
+                @click=${()=>{this._dznTab="card"}}>卡片 · ${this._sel>=0?this._sel+1:"\u2014"}</button>
+            </div>
+            ${this._dznTab==="global"?this._renderDznGlobal():this._renderDznCard()}
+          </div>
+        </div>
+      </div>
+      <div class="row save-bar">
+        <button class="btn" @click=${()=>{this._view="edit"}}>返回表单</button>
+        <button class="btn primary" ?disabled=${this._busy} @click=${()=>this._saveShare()}>
+          ${this._busy?"\u4FDD\u5B58\u4E2D\u2026":"\u4FDD\u5B58\u5E76\u751F\u6210\u94FE\u63A5"}
+        </button>
+      </div>
+    `:o``}_seg(t,e,s){return o`
+      <div class="seg">
+        ${e.map(([i,a])=>o`
+          <button class=${String(t)===String(i)?"on":""} @click=${()=>s(i)}>${a}</button>`)}
+      </div>`}_dznColor(t,e,s,i){return o`
+      <div class="dzn-color">
+        <span class="dzn-color-lbl">${s}</span>
+        <input type="color" .value=${t[e]||i}
+          @input=${a=>{t[e]=a.target.value,this.requestUpdate()}} />
+        <span class="mono">${t[e]||"\u9ED8\u8BA4"}</span>
+        ${t[e]?o`<button class="btn small ghost"
+          @click=${()=>{t[e]="",this.requestUpdate()}}>重置</button>`:""}
+      </div>`}_renderDznGlobal(){let t=this._draft.ui,e=this._pvTheme();return o`
+      <label class="f" style="margin-top:0">主题</label>
+      ${this._seg(t.theme||"light",[["light","\u2600\uFE0F \u6D45\u8272"],["dark","\u{1F319} \u6DF1\u8272"]],s=>{t.theme=s,this.requestUpdate()})}
+
+      <label class="f">布局</label>
+      ${this._seg(t.layout||"grid",[["grid","\u5206\u533A\u7F51\u683C"],["cards","\u5355\u5217\u5927\u5361"],["compact","\u7D27\u51D1"]],s=>{t.layout=s,this.requestUpdate()})}
+
+      <label class="f">卡片尺寸</label>
+      ${this._seg(t.card_size||"m",[["s","\u5C0F"],["m","\u4E2D"],["l","\u5927"]],s=>{t.card_size=s,this.requestUpdate()})}
+
+      <label class="f">卡片风格</label>
+      ${this._seg(t.card_style||"solid",[["solid","\u5B9E\u5FC3"],["outline","\u63CF\u8FB9"],["glass","\u6BDB\u73BB\u7483"]],s=>{t.card_style=s,this.requestUpdate()})}
+
+      <label class="f">卡片圆角 · ${t.card_radius!=null?t.card_radius:20}px</label>
+      <input type="range" class="dzn-range" min="0" max="32"
+        .value=${String(t.card_radius!=null?t.card_radius:20)}
+        @input=${s=>{t.card_radius=parseInt(s.target.value,10)||0,this.requestUpdate()}} />
+
+      <label class="f">配色</label>
+      ${this._dznColor(t,"page_bg","\u9875\u9762\u80CC\u666F",e.dark?"#0c1117":"#f4f6fb")}
+      ${this._dznColor(t,"card_bg","\u5361\u7247\u80CC\u666F",e.dark?"#151c25":"#ffffff")}
+      ${this._dznColor(t,"text_color","\u6B63\u6587\u6587\u5B57",e.dark?"#e9edf4":"#101828")}
+      ${this._dznColor(t,"accent","\u5F3A\u8C03\u8272",e.dark?"#7b9bff":"#3f6bf5")}
+
+      <label class="attr-cfg-row" style="margin-top:14px">
+        <input type="checkbox" class="cb" .checked=${t.show_ids!==!1}
+          @change=${s=>{t.show_ids=s.target.checked,this.requestUpdate()}} />
+        <span>显示实体 ID（卡片副标题）</span>
+      </label>
+
+      <label class="f">页面标题（留空用分享名称）</label>
+      <input type="text" .value=${t.title||""}
+        @input=${s=>{t.title=s.target.value,this.requestUpdate()}} />
+
+      <label class="f">底部备注文字</label>
+      <input type="text" .value=${t.footer||""}
+        @input=${s=>{t.footer=s.target.value,this.requestUpdate()}} />
+
+      <div class="hint">分区名在「卡片」面板里填写；同名实体自动归入同一分区，宽度可选 1 列 / 2 列 / 整行。</div>
+    `}_renderDznCard(){let t=this._draft,e=this._sel,s=e>=0?t.entities[e]:null;return s?o`
+      <div class="dzn-card-head">
+        <span class="ic">${this._pvIcon(s)}</span>
+        <b>${s.name||s.entity_id}</b>
+        <span class="mono">${e+1}/${t.entities.length}</span>
+      </div>
+      <div class="mono" style="font-size:11px;color:var(--hs-muted);word-break:break-all">${s.entity_id}</div>
+
+      <label class="f">显示名称</label>
+      <input type="text" .value=${s.name||""}
+        @input=${i=>{s.name=i.target.value,this.requestUpdate()}} />
+
+      <label class="f">图标（emoji 或 mdi:xxx，留空用实体默认）</label>
+      <input type="text" .value=${s.icon||""} placeholder="例如 💡 / mdi:lightbulb"
+        @input=${i=>{s.icon=i.target.value,this.requestUpdate()}} />
+      <div class="emoji-row">
+        ${Wt.map(i=>o`
+          <button class="emoji-btn" title="使用 ${i}"
+            @click=${()=>{s.icon=i,this.requestUpdate()}}>${i}</button>`)}
+      </div>
+
+      <label class="f">权限</label>
+      ${this._seg(s.mode||"read",[["read","\u53EA\u8BFB"],["control","\u53EF\u63A7\u5236"]],i=>{s.mode=i,this.requestUpdate()})}
+      ${s.mode==="control"?o`
+        <label class="f">操作次数上限</label>
+        <div class="row">
+          <select .value=${s.limitMode}
+            @change=${i=>{s.limitMode=i.target.value,this.requestUpdate()}}>
+            <option value="unlimited">不限次数</option>
+            <option value="once">仅 1 次</option>
+            <option value="n">限定 N 次</option>
+          </select>
+          ${s.limitMode==="n"?o`
+            <input type="number" min="1" max="999" style="width:96px" .value=${s.limit}
+              @input=${i=>{s.limit=i.target.value}} />`:""}
+        </div>`:""}
+
+      <label class="f">分区（留空不分组）</label>
+      <input type="text" list="hs-sections" .value=${s.section||""} placeholder="例如 客厅"
+        @input=${i=>{s.section=i.target.value,this.requestUpdate()}} />
+
+      <label class="f">卡片宽度</label>
+      ${this._seg(String(s.span||1),[["1","1 \u5217"],["2","2 \u5217"],["3","\u6574\u884C"]],i=>{s.span=parseInt(i,10)||1,this.requestUpdate()})}
+
+      <label class="f">展示属性</label>
+      <select .value=${s.showAttrs}
+        @change=${i=>{s.showAttrs=i.target.value,s.showAttrs==="custom"&&!(s.attrs||[]).length&&(s.attrs=this._entityAttrKeys(s.entity_id)),this.requestUpdate()}}>
+        <option value="all">展示全部</option>
+        <option value="custom">自定义选择</option>
+        <option value="none">不展示</option>
+      </select>
+      ${s.showAttrs==="custom"?o`
+        <div class="attr-cfg-box" style="margin-top:8px">
+          ${this._entityAttrKeys(s.entity_id).map(i=>o`
+            <label class="attr-cfg-row">
+              <input type="checkbox" class="cb" .checked=${(s.attrs||[]).includes(i)}
+                @change=${a=>{a.target.checked?(s.attrs=s.attrs||[]).push(i):s.attrs=(s.attrs||[]).filter(n=>n!==i),this.requestUpdate()}} />
+              <span class="mono" title=${i}>${i}</span>
+              <input type="text" placeholder="显示名称（可选）" .value=${(s.attrNames||{})[i]||""}
+                @input=${a=>{s.attrNames=s.attrNames||{},a.target.value?s.attrNames[i]=a.target.value:delete s.attrNames[i]}} />
+            </label>`)}
+          ${this._entityAttrKeys(s.entity_id).length?"":o`<div class="hint">该实体当前没有可配置的属性</div>`}
+        </div>`:""}
+
+      <div class="row" style="margin-top:16px">
+        <button class="btn small" ?disabled=${e<=0} @click=${()=>this._moveEntity(e,-1)}>↑ 上移</button>
+        <button class="btn small" ?disabled=${e>=t.entities.length-1}
+          @click=${()=>this._moveEntity(e,1)}>↓ 下移</button>
+        <button class="btn small danger" @click=${()=>this._removeEntity(e)}>移除</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small ghost" style="width:100%"
+          @click=${()=>{this._view="edit"}}>＋ 添加 / 删除实体（返回表单）</button>
+      </div>
+    `:o`
+        <div class="hint">点击左侧预览中的任意卡片开始编辑，也可以从下面选择：</div>
+        <div class="dzn-pick">
+          ${t.entities.map((i,a)=>o`
+            <button class="dzn-pick-row ${this._sel===a?"on":""}"
+              @click=${()=>{this._sel=a}}>
+              <span class="ic">${this._pvIcon(i)}</span>
+              <span>${i.name||i.entity_id}</span>
+            </button>`)}
+        </div>`}_moveEntity(t,e){let s=this._draft.entities,i=t+e;i<0||i>=s.length||([s[t],s[i]]=[s[i],s[t]],this._sel=i,this.requestUpdate())}_removeEntity(t){let e=this._draft;e.entities.splice(t,1),e.entities.length?this._sel>=e.entities.length&&(this._sel=e.entities.length-1):(this._sel=-1,this._view="edit",this._toast("\u5DF2\u79FB\u9664\uFF0C\u8BF7\u81F3\u5C11\u4FDD\u7559\u4E00\u4E2A\u5B9E\u4F53","error")),this.requestUpdate()}_renderSettings(){let t=this._settingsDraft;return t?o`
       <h1>全局设置</h1>
       <div class="card">
         <label class="f">外网基础地址（生成分享链接时拼接，如 https://ha.example.com）</label>
@@ -321,18 +461,18 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
           </div>
         </div>
         <label class="f">操作通知（可多选；访客每次控制成功后推送到所选设备）</label>
-        ${(()=>{let e=String(t.notify_service||"").split(",").map(s=>s.trim()).filter(Boolean),i=this._notifyOptions();return o`
+        ${(()=>{let e=String(t.notify_service||"").split(",").map(i=>i.trim()).filter(Boolean),s=this._notifyOptions();return o`
             <div class="notify-list">
-              ${i.length?i.map(s=>o`
+              ${s.length?s.map(i=>o`
                 <label class="attr-cfg-row">
-                  <input type="checkbox" class="cb" .checked=${e.includes(s)}
-                    @change=${r=>{let n=new Set(String(t.notify_service||"").split(",").map(d=>d.trim()).filter(Boolean));r.target.checked?n.add(s):n.delete(s),t.notify_service=[...n].join(","),this.requestUpdate()}} />
-                  <span class="mono">${s}</span>
+                  <input type="checkbox" class="cb" .checked=${e.includes(i)}
+                    @change=${a=>{let n=new Set(String(t.notify_service||"").split(",").map(d=>d.trim()).filter(Boolean));a.target.checked?n.add(i):n.delete(i),t.notify_service=[...n].join(","),this.requestUpdate()}} />
+                  <span class="mono">${i}</span>
                 </label>`):o`<div class="hint">没有检测到 notify 服务，请先在 HA 中配置「移动应用」集成。</div>`}
             </div>
             <input type="text" placeholder="也可手动填写，多个用英文逗号分隔"
               .value=${t.notify_service||""}
-              @input=${s=>{t.notify_service=s.target.value}} />
+              @input=${i=>{t.notify_service=i.target.value}} />
             <div class="hint">手机推送依赖 HA 的「移动应用」集成；勾选多个时每台设备都会收到。</div>`})()}
         <div class="row" style="justify-content:flex-end;margin-top:14px">
           <button class="btn primary" ?disabled=${this._busy} @click=${()=>this._saveSettings()}>
@@ -367,11 +507,11 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
               <tbody>
                 ${this._logs.map(e=>o`
                   <tr>
-                    <td class="mono">${j(e.t)}</td>
+                    <td class="mono">${H(e.t)}</td>
                     <td class="mono">${e.ip||"\u2014"}</td>
                     <td>${e.share_name||"\u2014"}</td>
                     <td class=${e.event==="call_ok"||e.event==="password_ok"?"ev-ok":e.event==="blocked"||e.event==="call_fail"||e.event==="password_fail"?"ev-err":"ev-mut"}>
-                      ${vt[e.event]||e.event}</td>
+                      ${_t[e.event]||e.event}</td>
                     <td class="mono">${e.entity_id||"\u2014"}</td>
                     <td class="mono">${e.action||"\u2014"}</td>
                     <td>${e.remaining_before!=null?e.remaining_before:"\u2014"}</td>
@@ -385,7 +525,7 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
       <div class="mask" @click=${()=>{this._qrData=null}}>
         <div class="dlg" @click=${e=>e.stopPropagation()}>
           <h3>${t.name||"\u5206\u4EAB\u94FE\u63A5"}</h3>
-          ${t.png?o`<img class="qr-img" alt="二维码" src=${t.png} />`:o`<p>${t.error?"\u4E8C\u7EF4\u7801\u751F\u6210\u5931\u8D25\uFF1A"+b(t.error):"\u4E8C\u7EF4\u7801\u751F\u6210\u5931\u8D25"}</p>`}
+          ${t.png?o`<img class="qr-img" alt="二维码" src=${t.png} />`:o`<p>${t.error?"\u4E8C\u7EF4\u7801\u751F\u6210\u5931\u8D25\uFF1A"+g(t.error):"\u4E8C\u7EF4\u7801\u751F\u6210\u5931\u8D25"}</p>`}
           ${t.url?o`
             <p class="mono" style="word-break:break-all">${t.url}</p>
             <div class="row">
@@ -408,7 +548,7 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
           </div>
         </div>
       </div>
-    `}_renderToast(){let t=this._toastMsg;return o`<div class="toast show ${t.type}">${t.text}</div>`}};I(D,"properties",{hass:{attribute:!1},narrow:{type:Boolean,reflect:!1},_view:{state:!0},_shares:{state:!0},_settings:{state:!0},_effBase:{state:!0},_draft:{state:!0},_pickerQuery:{state:!0},_qrData:{state:!0},_confirm:{state:!0},_toastMsg:{state:!0},_busy:{state:!0},_settingsDraft:{state:!0},_logs:{state:!0},_pwVisible:{state:!0},_logTotal:{state:!0},_logFilter:{state:!0}}),I(D,"styles",W`
+    `}_renderToast(){let t=this._toastMsg;return o`<div class="toast show ${t.type}">${t.text}</div>`}};I(O,"properties",{hass:{attribute:!1},narrow:{type:Boolean,reflect:!1},_view:{state:!0},_shares:{state:!0},_settings:{state:!0},_effBase:{state:!0},_draft:{state:!0},_pickerQuery:{state:!0},_qrData:{state:!0},_confirm:{state:!0},_toastMsg:{state:!0},_busy:{state:!0},_settingsDraft:{state:!0},_logs:{state:!0},_pwVisible:{state:!0},_logTotal:{state:!0},_logFilter:{state:!0},_sel:{state:!0},_dznTab:{state:!0},_pvWide:{state:!0}}),I(O,"styles",W`
     :host {
       --hs-primary: var(--primary-color, #3f6bf5);
       --hs-text: var(--primary-text-color, #101828);
@@ -489,8 +629,6 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
     .hint { font-size: 12px; color: var(--hs-muted); margin-top: 6px; line-height: 1.55; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-    .color-row { display: flex; align-items: center; gap: 10px; }
-    .color-row .mono { flex: 1; }
     .notify-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow: auto;
       border: 1px dashed var(--hs-line); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
 
@@ -691,7 +829,130 @@ var $t=Object.defineProperty;var wt=(a,t,e)=>t in a?$t(a,t,{enumerable:!0,config
 
       table.ltab th, table.ltab td { white-space: nowrap; }
     }
-  `);customElements.define("ha-share-panel",D);
+
+    /* ---------- 可视化设计器：左预览 + 右属性面板 ---------- */
+    .dzn-sum { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dzn { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 16px; align-items: start; }
+    .dzn-preview { background: var(--hs-bg); border: 1px solid var(--hs-line);
+      border-radius: var(--hs-radius); padding: 12px; }
+    .pv-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .pv-bar .lbl { flex: 1; font-size: 12px; font-weight: 600; color: var(--hs-muted); }
+    .pv-frame { margin: 0 auto; width: 100%; max-width: 372px; border-radius: 22px; overflow: hidden;
+      border: 1px solid var(--hs-line); box-shadow: 0 18px 40px -30px rgba(16, 24, 40, .7); }
+    .pv-frame.wide { max-width: 100%; }
+
+    .pv { padding: 14px 13px 22px; min-height: 340px; font-size: 13px;
+      background: var(--pv-page, #f4f6fb); color: var(--pv-text, #101828); }
+    .pv-head { margin: 0 2px 12px; }
+    .pv-h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em;
+      line-height: 1.3; word-break: break-word; }
+    .pv-desc { margin: 5px 0 0; font-size: 11.5px; color: var(--pv-muted);
+      line-height: 1.6; white-space: pre-wrap; }
+    .pv-sec { margin-bottom: 14px; }
+    .pv-sec-head { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 8px; }
+    .pv-sec-head span { font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--pv-muted); }
+    .pv-sec-head b { font-size: 11px; font-weight: 600; color: var(--pv-muted); opacity: .7; }
+    .pv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .pv-card { position: relative; background: var(--pv-card, #fff); border: 1px solid var(--pv-line);
+      border-radius: var(--pv-radius, 20px); padding: var(--pv-pad, 15px 17px); cursor: pointer;
+      transition: box-shadow .15s, outline-color .15s; }
+    .pv-card:hover { box-shadow: 0 6px 18px -12px rgba(16, 24, 40, .5); }
+    .pv-card.sel { outline: 2px solid var(--hs-primary); outline-offset: 1px; }
+    .pv-card.sp2 { grid-column: span 2; }
+    .pv-card.spfull { grid-column: 1 / -1; }
+    /* 与访客页保持一致：手机宽度下带控制按钮的卡片独占整行 */
+    .pv.narrow .pv-card:has(.pv-ctl) { grid-column: 1 / -1; }
+    .pv-card-head { display: flex; align-items: center; gap: 9px; }
+    .pv-icon { flex: none; width: var(--pv-icon, 46px); height: var(--pv-icon, 46px); border-radius: 13px;
+      display: flex; align-items: center; justify-content: center; font-size: 19px; line-height: 1;
+      background: var(--pv-chip); overflow: hidden; }
+    .pv-titles { flex: 1; min-width: 0; }
+    .pv-name { font-weight: 650; font-size: var(--pv-name, 15.5px); letter-spacing: -.01em;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pv-sub { margin-top: 2px; font-size: 10.5px; color: var(--pv-muted); overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; }
+    .pv.hide-ids .pv-sub { display: none; }
+    .pv-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+    .pv-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--pv-chip);
+      color: var(--pv-muted); max-width: 118px; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; }
+    .pv-chip.on { background: var(--pv-accent-weak); color: var(--pv-accent); }
+    .pv-chip.bad { background: rgba(220, 47, 59, .12); color: #dc2f3b; }
+    .pv-badge { font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--pv-line); color: var(--pv-muted); white-space: nowrap; }
+    .pv-attrs { display: flex; flex-wrap: wrap; gap: 5px 6px; margin-top: 9px; padding-top: 9px;
+      border-top: 1px solid var(--pv-line); font-size: 10.5px; color: var(--pv-muted); }
+    .pv-attr { background: var(--pv-chip); border-radius: 7px; padding: 3px 7px; max-width: 100%;
+      white-space: normal; overflow-wrap: anywhere; }
+    .pv-attr b { color: var(--pv-text); font-weight: 600; }
+    .pv-ctl { display: flex; gap: 6px; margin-top: 9px; }
+    .pv-ctl > span { flex: 1; text-align: center; font-size: 11.5px; font-weight: 600;
+      padding: 6px 0; border-radius: 9px; background: var(--pv-chip); color: var(--pv-text); }
+    .pv-ctl > span.wide { flex: 1.6; }
+    .pv-foot { margin-top: 16px; text-align: center; font-size: 11px;
+      color: var(--pv-muted); line-height: 1.6; }
+    .pv-grip { position: absolute; top: -9px; right: -9px; width: 24px; height: 24px;
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: var(--pv-muted); background: var(--pv-card);
+      border: 1px solid var(--pv-line); box-shadow: 0 2px 6px rgba(16, 24, 40, .18);
+      opacity: 0; cursor: grab; touch-action: none; user-select: none;
+      -webkit-user-select: none; transition: opacity .12s; }
+    .pv-card:hover .pv-grip, .pv-card.sel .pv-grip { opacity: 1; }
+    .pv-style-outline .pv-card { background: transparent; box-shadow: none;
+      border-color: color-mix(in srgb, var(--pv-text) 18%, transparent); }
+    .pv-style-glass .pv-card { background: color-mix(in srgb, var(--pv-card) 68%, transparent);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    .pv-layout-cards .pv-grid { grid-template-columns: 1fr; }
+    .pv-layout-cards .pv-card.sp2, .pv-layout-cards .pv-card.spfull { grid-column: auto; }
+    .pv-layout-compact .pv-card { padding: 10px 11px; }
+    .pv-layout-compact .pv-icon { width: 34px; height: 34px; border-radius: 11px; font-size: 16px; }
+    .pv-layout-compact .pv-name { font-size: 13px; }
+    .pv-layout-compact .pv-sub, .pv-layout-compact .pv-attrs { display: none; }
+    .pv-layout-compact .pv-card.sp2,
+    .pv-layout-compact .pv-card.spfull,
+    .pv-layout-compact .pv-card:has(.pv-ctl) { grid-column: 1 / -1; }
+
+    .dzn-side { position: sticky; top: 12px; }
+    .side-card { background: var(--hs-card); border: 1px solid var(--hs-line);
+      border-radius: var(--hs-radius); box-shadow: var(--hs-shadow); padding: 16px; }
+    .seg { display: flex; gap: 4px; padding: 4px; background: var(--hs-bg);
+      border: 1px solid var(--hs-line); border-radius: 11px; }
+    .seg button { flex: 1; appearance: none; border: none; background: none; border-radius: 8px;
+      padding: 7px 4px; font-size: 12.5px; font-weight: 600; color: var(--hs-muted);
+      cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .seg button.on { background: var(--hs-card); color: var(--hs-text);
+      box-shadow: 0 1px 3px rgba(16, 24, 40, .14); }
+    .dzn-color { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .dzn-color-lbl { flex: 1; font-size: 12.5px; color: var(--hs-muted); }
+    .dzn-color .mono { font-size: 11px; color: var(--hs-muted); min-width: 52px; text-align: right; }
+    .dzn-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14px; }
+    .dzn-card-head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; }
+    .dzn-card-head .mono { font-size: 11px; color: var(--hs-muted); }
+    .emoji-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .emoji-btn { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--hs-line);
+      background: var(--hs-bg); font-size: 16px; cursor: pointer; padding: 0; line-height: 1; }
+    .emoji-btn:hover { border-color: var(--hs-primary); }
+    .dzn-pick { display: flex; flex-direction: column; gap: 6px; margin-top: 10px;
+      max-height: 420px; overflow: auto; }
+    .dzn-pick-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border-radius: 10px; border: 1px solid var(--hs-line); background: var(--hs-bg);
+      cursor: pointer; font-size: 13px; text-align: left; font-family: inherit; color: var(--hs-text); }
+    .dzn-pick-row.on { border-color: var(--hs-primary); }
+    .dzn-pick-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    input[type=range].dzn-range { width: 100%; accent-color: var(--hs-primary); }
+
+    @media (max-width: 920px) {
+      .dzn { grid-template-columns: 1fr; }
+      .dzn-side { position: static; }
+      .pv-frame { max-width: 100%; }
+    }
+    @media (pointer: coarse) {
+      .emoji-btn { width: 38px; height: 38px; font-size: 18px; }
+      .seg button { padding: 10px 4px; }
+    }
+  `);customElements.define("ha-share-panel",O);
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

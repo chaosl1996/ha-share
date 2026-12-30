@@ -212,6 +212,10 @@ input[type=color]{width:44px;height:32px;border:1px solid var(--line);border-rad
 .sec-grid .card{margin:0}
 .span-2{grid-column:span 2}
 .span-full{grid-column:1/-1}
+/* 手机宽度：带控制按钮的卡片独占整行，避免两列挤成豆腐块 */
+@media (max-width:759px){
+  .sec-grid .card:has(.controls){grid-column:1/-1}
+}
 /* 单列布局：一行一张大卡 */
 body.layout-cards .sec-grid{grid-template-columns:1fr}
 body.layout-cards .span-2,
