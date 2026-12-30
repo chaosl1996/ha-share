@@ -104,11 +104,6 @@ body{background-color:var(--page-bg);
   background-image:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent),#ffffff 24%));
   box-shadow:0 8px 20px -12px var(--accent)}
 .btn.ghost-danger{color:var(--danger);border-color:transparent;background:var(--danger-weak)}
-/* 状态按钮：表示设备当前所处状态（如门锁已上锁 / 已解锁），边框与普通按钮一致 */
-.btn.state-ok{color:var(--ok);background:var(--ok-weak);
-  border-color:color-mix(in srgb,var(--ok) 32%,transparent)}
-.btn.state-warn{color:var(--warn,#b8790d);background:rgba(240,160,20,.16);
-  border-color:rgba(240,160,20,.36)}
 .btn.block{width:100%;flex:none}
 .btn-row{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}
 .btn-row .btn{flex:1 1 auto;min-width:78px}
@@ -1165,10 +1160,11 @@ body{-webkit-tap-highlight-color:transparent}
     lock(entity, wrap) {
       const locked = entity.state === "locked";
       const row = btnRow();
-      row.appendChild(btn(locked ? "🔒 已上锁" : "🔒 上锁", locked ? "state-ok" : "", () =>
+      // 当前状态由卡片头部标签表达；按钮只保留「可执行动作」，推荐动作高亮
+      row.appendChild(btn("🔒 上锁", locked ? "" : "primary", () =>
         showConfirm("确认上锁", "确定要上锁「" + (entity.name || entity.entity_id) + "」吗？", "上锁",
           () => callService(entity, "lock"))));
-      row.appendChild(btn(locked ? "🔓 解锁" : "🔓 已解锁", locked ? "" : "state-warn", () =>
+      row.appendChild(btn("🔓 解锁", locked ? "primary" : "", () =>
         showConfirm("确认解锁", "确定要解锁「" + (entity.name || entity.entity_id) + "」吗？", "解锁",
           () => callService(entity, "unlock"))));
       wrap.appendChild(row);
@@ -1179,9 +1175,11 @@ body{-webkit-tap-highlight-color:transparent}
       const open = entity.state === "open" || entity.state === "opening";
       const closed = entity.state === "closed" || entity.state === "closing";
       const row = btnRow();
-      row.appendChild(btn("打开", open ? "state-ok" : "", () => callService(entity, "open_cover")));
-      row.appendChild(btn("停止", "", () => callService(entity, "stop_cover")));
-      row.appendChild(btn("关闭", closed ? "state-ok" : "", () => callService(entity, "close_cover")));
+      row.appendChild(btn("打开", closed ? "primary" : "", () => callService(entity, "open_cover")));
+      if (a.current_position != null && a.current_position > 0 && a.current_position < 100) {
+        row.appendChild(btn("停止", "", () => callService(entity, "stop_cover")));
+      }
+      row.appendChild(btn("关闭", open ? "primary" : "", () => callService(entity, "close_cover")));
       wrap.appendChild(row);
       if (a.current_position != null) {
         wrap.appendChild(sliderRow("位置", a.current_position, 0, 100, 1, (v) => v + "%",

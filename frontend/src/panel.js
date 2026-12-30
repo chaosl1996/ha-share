@@ -35,6 +35,15 @@ const CONTROLLABLE_DOMAINS = new Set([
   "input_select", "select", "input_text", "text", "alarm_control_panel",
 ]);
 const CARD_EMOJI = ["💡", "🔌", "🔒", "🪟", "🌡️", "🔊", "🌀", "📟", "🚪", "🛏️", "🚿", "🤖", "⛅", "📷"];
+/* 状态中文（与访客页 stateTextOf 的常用映射保持一致） */
+const STATE_TEXT = {
+  on: "已开启", off: "已关闭", open: "已打开", opening: "打开中", closed: "已关闭",
+  closing: "关闭中", locked: "已上锁", unlocked: "已解锁", locking: "上锁中",
+  unlocking: "解锁中", playing: "播放中", paused: "已暂停", idle: "空闲",
+  unavailable: "不可用", unknown: "未知", heat: "制热", cool: "制冷", auto: "自动",
+  dry: "除湿", fan_only: "送风", home: "在家", not_home: "离家", cleaning: "清扫中",
+  docked: "已回充", returning: "回充中",
+};
 
 /** 把 #rrggbb 转成 rgba()，用于生成强调色的弱化底色 */
 const withAlpha = (color, a) => {
@@ -840,6 +849,7 @@ class HaSharePanel extends LitElement {
       color: var(--pv-muted); max-width: 118px; overflow: hidden; text-overflow: ellipsis;
       white-space: nowrap; }
     .pv-chip.on { background: var(--pv-accent-weak); color: var(--pv-accent); }
+    .pv-chip.ok { background: var(--pv-ok-weak); color: var(--pv-ok); }
     .pv-chip.bad { background: rgba(220, 47, 59, .12); color: #dc2f3b; }
     .pv-badge { font-size: 10px; padding: 2px 7px; border-radius: 999px;
       border: 1px solid var(--pv-line); color: var(--pv-muted); white-space: nowrap; }
@@ -850,13 +860,10 @@ class HaSharePanel extends LitElement {
     .pv-attr b { color: var(--pv-text); font-weight: 600; }
     .pv-ctl { display: flex; gap: 6px; margin-top: 9px; }
     .pv-btn { flex: 1; min-width: 0; text-align: center; font-size: 11.5px; font-weight: 600;
-      padding: 6px 2px; border-radius: 9px; background: var(--pv-chip); color: var(--pv-muted);
+      padding: 5px 2px; border-radius: 9px; background: var(--pv-chip); color: var(--pv-text);
+      border: 1px solid var(--pv-line);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pv-btn.act { background: var(--pv-accent); color: #fff; }
-    .pv-btn.ok { background: var(--pv-ok-weak); color: var(--pv-ok);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
-    .pv-btn.warn { background: var(--pv-warn-weak); color: var(--pv-warn);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
+    .pv-btn.act { background: var(--pv-accent); color: #fff; border-color: transparent; }
     .pv-btn.current { font-weight: 700; }
     .pv-foot { margin-top: 16px; text-align: center; font-size: 11px;
       color: var(--pv-muted); line-height: 1.6; }
@@ -1315,8 +1322,6 @@ class HaSharePanel extends LitElement {
       `--pv-name:${nameSize}`,
       `--pv-ok:${t.dark ? "#3ddc9a" : "#12946b"}`,
       `--pv-ok-weak:${t.dark ? "rgba(61,220,154,.16)" : "rgba(18,148,107,.13)"}`,
-      `--pv-warn:${t.dark ? "#ffc46b" : "#b8790d"}`,
-      `--pv-warn-weak:${t.dark ? "rgba(255,196,107,.16)" : "rgba(240,160,20,.16)"}`,
     ].join(";");
     const groups = this._draftGroups();
     const showTitles = groups.length > 1 || !!(groups[0] && groups[0].title);
@@ -1350,13 +1355,15 @@ class HaSharePanel extends LitElement {
     const domain = domainOf(e.entity_id);
     const stateless = STATELESS_DOMAINS.has(domain);
     const available = !st || st.state !== "unavailable";
-    const stateText = !st ? "—" : (st.state === "unavailable" ? "不可用" : esc(st.state));
+    const rawState = st ? st.state : "";
+    const stateText = !st ? "—" : (STATE_TEXT[rawState] || esc(rawState));
     const chipCls = !available ? "bad"
-      : (["on", "open", "playing", "home", "unlocked"].includes(stateText) ? "on" : "");
+      : (["locked", "closed", "docked"].includes(rawState) ? "ok"
+        : (["on", "open", "playing", "home", "unlocked"].includes(rawState) ? "on" : ""));
     const span = Number(e.span) || 1;
     const spanCls = span >= 3 ? " spfull" : span === 2 ? " sp2" : "";
     const attrs = stateless ? [] : this._pvAttrs(e);
-    const canControl = e.mode === "control" && CONTROLLABLE_DOMAINS.has(domain);
+    const canControl = available && e.mode === "control" && CONTROLLABLE_DOMAINS.has(domain);
     const limitText = e.limitMode === "unlimited" ? ""
       : (e.remaining != null ? `剩 ${e.remaining} 次`
         : (e.limitMode === "once" ? "1 次" : `${e.limit || "?"} 次`));
@@ -1382,48 +1389,128 @@ class HaSharePanel extends LitElement {
     `;
   }
 
-  /** 预览里的控件缩略：按实体域显示真实会出现的按钮，并用颜色标出当前状态 */
+  /** 该域在 HA 中是否注册了某个服务 */
+  _svc(domain, name) {
+    const svc = this.hass && this.hass.services && this.hass.services[domain];
+    return !!(svc && svc[name]);
+  }
+
+  /** 该实体当前实际可用的服务（用于决定预览里显示哪些按钮） */
+  _availableServices(entityId) {
+    const st = this.hass && this.hass.states && this.hass.states[entityId];
+    if (!st || st.state === "unavailable") return [];
+    const svc = this.hass.services && this.hass.services[domainOf(entityId)];
+    if (!svc) return [];
+    return Object.keys(svc).filter((s) => s !== "reload");
+  }
+
+  /** 预览里的控件缩略：按域 + 实际注册的服务生成，当前状态用卡片头部标签表达 */
   _pvControls(e) {
-    const st = this.hass && this.hass.states && this.hass.states[e.entity_id];
+    const eid = e.entity_id;
+    const domain = domainOf(eid);
+    const st = this.hass && this.hass.states && this.hass.states[eid];
     const state = st ? st.state : "";
-    const domain = domainOf(e.entity_id);
+    const a = (st && st.attributes) || {};
+    const has = (n) => this._svc(domain, n);
     const on = state === "on";
     const mk = (label, cls) => html`<span class="pv-btn ${cls || ""}">${label}</span>`;
-    let inner;
-    if (domain === "button" || domain === "input_button") {
-      inner = [mk("执行", "act")];
-    } else if (domain === "scene") {
-      inner = [mk("应用场景", "act")];
-    } else if (domain === "script" || domain === "automation") {
-      inner = [mk("运行", "act")];
-    } else if (domain === "lock") {
-      const locked = state === "locked";
-      inner = [
-        mk(locked ? "已上锁" : "上锁", locked ? "ok current" : ""),
-        mk(locked ? "解锁" : "已解锁", locked ? "" : "warn current"),
-      ];
-    } else if (domain === "cover" || domain === "valve") {
-      const open = state === "open" || state === "opening";
-      const closed = state === "closed" || state === "closing";
-      inner = [
-        mk("打开", open ? "ok current" : ""),
-        mk("停止"),
-        mk("关闭", closed ? "ok current" : ""),
-      ];
-    } else if (domain === "media_player") {
-      inner = [mk("⏮"), mk("▶", "act"), mk("⏭")];
-    } else if (domain === "vacuum") {
-      inner = [mk("启动", "act"), mk("暂停"), mk("回充")];
-    } else if (domain === "climate") {
-      inner = [mk("模式"), mk("温度", "act")];
-    } else if (domain === "fan" || domain === "humidifier") {
-      inner = [mk("开", on ? "act current" : ""), mk("关", on ? "" : "act current"), mk("调节")];
-    } else {
-      // light / switch / input_boolean / siren 等开关类
-      inner = [mk("开", on ? "act current" : ""), mk("关", on ? "" : "act current")];
-      if (["light", "switch"].includes(domain)) inner.push(mk("调节"));
+    let items = [];
+    switch (domain) {
+      case "button":
+      case "input_button":
+        if (has("press")) items = [mk("执行", "act")];
+        break;
+      case "scene":
+        if (has("turn_on")) items = [mk("应用场景", "act")];
+        break;
+      case "script":
+        if (has("turn_on")) items = [mk("运行", "act")];
+        break;
+      case "automation":
+        if (has("trigger")) items = [mk("触发", "act")];
+        else if (has("turn_on")) items = [mk(on ? "关闭" : "开启", "act")];
+        break;
+      case "lock": {
+        const locked = state === "locked";
+        if (has("lock")) items.push(mk("上锁", locked ? "" : "act"));
+        if (has("unlock")) items.push(mk("解锁", locked ? "act" : ""));
+        if (has("open") && !locked) items.push(mk("开门"));
+        break;
+      }
+      case "cover": {
+        const open = state === "open" || state === "opening";
+        const closed = state === "closed" || state === "closing";
+        if (has("open_cover")) items.push(mk("打开", closed ? "act" : ""));
+        if (has("stop_cover")) items.push(mk("停止"));
+        if (has("close_cover")) items.push(mk("关闭", open ? "act" : ""));
+        break;
+      }
+      case "valve": {
+        const open = state === "open" || state === "opening";
+        const closed = state === "closed" || state === "closing";
+        if (has("open_valve")) items.push(mk("打开", closed ? "act" : ""));
+        if (has("stop_valve")) items.push(mk("停止"));
+        if (has("close_valve")) items.push(mk("关闭", open ? "act" : ""));
+        break;
+      }
+      case "media_player": {
+        if (has("media_previous")) items.push(mk("⏮"));
+        if (has("media_play_pause")) items.push(mk(state === "playing" ? "⏸" : "▶", "act"));
+        if (has("media_next")) items.push(mk("⏭"));
+        break;
+      }
+      case "vacuum":
+        if (has("start")) items.push(mk("启动", "act"));
+        if (has("pause")) items.push(mk("暂停"));
+        if (has("return_to_base")) items.push(mk("回充"));
+        break;
+      case "climate":
+        if (has("set_hvac_mode") && Array.isArray(a.hvac_modes) && a.hvac_modes.length) items.push(mk("模式"));
+        if (has("set_temperature") && a.temperature != null) items.push(mk("温度", "act"));
+        break;
+      case "fan":
+        if (has("turn_on")) items.push(mk("开", on ? "act" : ""));
+        if (has("turn_off")) items.push(mk("关", on ? "" : "act"));
+        if (has("set_percentage") && a.percentage != null) items.push(mk("风速"));
+        break;
+      case "humidifier":
+        if (has("turn_on")) items.push(mk("开", on ? "act" : ""));
+        if (has("turn_off")) items.push(mk("关", on ? "" : "act"));
+        if (has("set_humidity") && a.humidity != null) items.push(mk("湿度"));
+        break;
+      case "light": {
+        if (has("turn_on")) items.push(mk("开", on ? "act" : ""));
+        if (has("turn_off")) items.push(mk("关", on ? "" : "act"));
+        const modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : [];
+        const canDim = modes.some((m) => m !== "onoff")
+          || a.brightness != null || a.color_temp_kelvin != null;
+        if (canDim) items.push(mk("调节"));
+        break;
+      }
+      case "switch":
+      case "input_boolean":
+      case "siren":
+      case "water_heater":
+        if (has("turn_on")) items.push(mk("开", on ? "act" : ""));
+        if (has("turn_off")) items.push(mk("关", on ? "" : "act"));
+        break;
+      case "number":
+      case "input_number":
+        if (has("set_value")) items.push(mk("设置数值", "act"));
+        break;
+      case "select":
+      case "input_select":
+        if (has("select_option")) items.push(mk("选择", "act"));
+        break;
+      case "text":
+      case "input_text":
+        if (has("set_value")) items.push(mk("修改", "act"));
+        break;
+      default:
+        break;
     }
-    return html`<div class="pv-ctl">${inner}</div>`;
+    if (!items.length) return null;
+    return html`<div class="pv-ctl">${items.slice(0, 3)}</div>`;
   }
 
   _renderDesign() {
@@ -1590,24 +1677,31 @@ class HaSharePanel extends LitElement {
             @click=${() => { e.icon = em; this.requestUpdate(); }}>${em}</button>`)}
       </div>
 
-      <label class="f">权限</label>
-      ${this._seg(e.mode || "read", [["read", "只读"], ["control", "可控制"]],
-        (v) => { e.mode = v; this.requestUpdate(); })}
-      ${!CONTROLLABLE_DOMAINS.has(domainOf(e.entity_id)) ? html`
-        <div class="hint">该实体类型不支持控制，访客页只会展示状态，不会出现按钮。</div>` : ""}
-      ${e.mode === "control" ? html`
-        <label class="f">操作次数上限</label>
-        <div class="row">
-          <select .value=${e.limitMode}
-            @change=${(ev) => { e.limitMode = ev.target.value; this.requestUpdate(); }}>
-            <option value="unlimited">不限次数</option>
-            <option value="once">仅 1 次</option>
-            <option value="n">限定 N 次</option>
-          </select>
-          ${e.limitMode === "n" ? html`
-            <input type="number" min="1" max="999" style="width:96px" .value=${e.limit}
-              @input=${(ev) => { e.limit = ev.target.value; }} />` : ""}
-        </div>` : ""}
+      ${(() => {
+        const services = this._availableServices(e.entity_id);
+        if (!services.length) {
+          return html`<label class="f">权限</label>
+            <div class="hint">该实体在 HA 里没有可调用的服务，访客页只展示状态，不显示任何按钮。</div>`;
+        }
+        return html`
+          <label class="f">权限</label>
+          ${this._seg(e.mode || "read", [["read", "只读"], ["control", "可控制"]],
+            (v) => { e.mode = v; this.requestUpdate(); })}
+          <div class="hint">可用服务：${services.slice(0, 6).join(" / ")}${services.length > 6 ? " …" : ""}</div>
+          ${e.mode === "control" ? html`
+            <label class="f">操作次数上限</label>
+            <div class="row">
+              <select .value=${e.limitMode}
+                @change=${(ev) => { e.limitMode = ev.target.value; this.requestUpdate(); }}>
+                <option value="unlimited">不限次数</option>
+                <option value="once">仅 1 次</option>
+                <option value="n">限定 N 次</option>
+              </select>
+              ${e.limitMode === "n" ? html`
+                <input type="number" min="1" max="999" style="width:96px" .value=${e.limit}
+                  @input=${(ev) => { e.limit = ev.target.value; }} />` : ""}
+            </div>` : ""}`;
+      })()}
 
       <label class="f">分区（留空不分组）</label>
       <input type="text" list="hs-sections" .value=${e.section || ""} placeholder="例如 客厅"
