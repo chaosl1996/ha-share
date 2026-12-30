@@ -303,6 +303,8 @@ body{-webkit-tap-highlight-color:transparent}
   const ON_STATES = new Set(["on", "open", "unlocked", "playing", "heat", "cool",
     "heat_cool", "auto", "home", "cleaning", "charging", "armed_home", "armed_away"]);
   const BAD_STATES = new Set(["unavailable", "unknown", "problem", "error", "triggered"]);
+  // 无状态域：这类实体本身不持有状态（常态就是 unknown），不显示状态徽标
+  const STATELESS_DOMAINS = new Set(["button", "input_button", "scene", "event"]);
 
   const ERROR_TEXT = {
     not_found: "链接无效或已被删除",
@@ -631,9 +633,10 @@ body{-webkit-tap-highlight-color:transparent}
     titleBox.appendChild(el("div", "card-sub", entity.entity_id));
     head.appendChild(titleBox);
     const right = el("div", "card-right");
+    const showState = !STATELESS_DOMAINS.has(entity.domain);
     const stateText = stateTextOf(entity);
-    const longState = stateText.length > 14;
-    if (!longState) right.appendChild(el("span", chipClassOf(entity), stateText));
+    const longState = showState && stateText.length > 14;
+    if (showState && !longState) right.appendChild(el("span", chipClassOf(entity), stateText));
     if (entity.mode === "control" && entity.limit != null) {
       right.appendChild(el("span", "badge" + (entity.remaining === 0 ? " zero" : ""),
         entity.remaining === 0 ? "已用完" : "剩 " + entity.remaining + " 次"));

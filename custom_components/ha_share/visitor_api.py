@@ -12,7 +12,7 @@ from pathlib import Path
 
 from aiohttp import web
 from homeassistant.components.http import KEY_HASS, HomeAssistantView
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
@@ -171,7 +171,10 @@ def _entity_view(hass: HomeAssistant, entity: dict, actions: list[str] | None = 
     """Build the visitor-facing view of one bound entity."""
     entity_id = entity[ENTITY_FIELD_ENTITY_ID]
     state_obj = hass.states.get(entity_id)
-    available = state_obj is not None and state_obj.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+    # "unknown" is a normal resting state for button/scene/script/event style
+    # entities (they never hold a value), so only an unavailable or missing
+    # state actually means the device is gone or offline.
+    available = state_obj is not None and state_obj.state != STATE_UNAVAILABLE
 
     icon = entity.get(ENTITY_FIELD_ICON) or None
     if icon is None and state_obj is not None:
@@ -452,7 +455,7 @@ class ShareCallView(HomeAssistantView):
             return await blocked(ERR_READ_ONLY)
 
         state_obj = hass.states.get(entity_id)
-        if state_obj is None or state_obj.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        if state_obj is None or state_obj.state == STATE_UNAVAILABLE:
             return await blocked(ERR_ENTITY_UNAVAILABLE)
 
         remaining = entity.get(ENTITY_FIELD_REMAINING)
