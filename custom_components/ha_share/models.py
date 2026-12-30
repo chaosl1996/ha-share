@@ -46,8 +46,13 @@ from .const import (
     MODE_READ,
     UI_ACCENT,
     UI_CARD_BG,
+    UI_CARD_RADIUS,
+    UI_CARD_SIZE,
+    UI_CARD_STYLE,
     UI_FOOTER,
     UI_LAYOUT,
+    UI_PAGE_BG,
+    UI_SHOW_IDS,
     UI_TEXT_COLOR,
     UI_THEME,
     UI_TITLE,
@@ -58,6 +63,8 @@ SHARE_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 _MODES = (MODE_READ, MODE_CONTROL)
 _THEMES = ("light", "dark")
 _LAYOUTS = ("cards", "compact")
+_CARD_SIZES = ("s", "m", "l")
+_CARD_STYLES = ("solid", "outline", "glass")
 
 
 def _clamp_int(value: Any, default: int, lo: int, hi: int) -> int:
@@ -112,6 +119,12 @@ def normalize_ui(data: dict | None) -> dict:
     layout = data.get(UI_LAYOUT, "cards")
     if layout not in _LAYOUTS:
         layout = "cards"
+    card_size = data.get(UI_CARD_SIZE, "m")
+    if card_size not in _CARD_SIZES:
+        card_size = "m"
+    card_style = data.get(UI_CARD_STYLE, "solid")
+    if card_style not in _CARD_STYLES:
+        card_style = "solid"
     ui = {
         UI_THEME: theme,
         UI_LAYOUT: layout,
@@ -120,6 +133,11 @@ def normalize_ui(data: dict | None) -> dict:
         UI_ACCENT: str(data.get(UI_ACCENT) or "").strip(),
         UI_TITLE: str(data.get(UI_TITLE) or "").strip(),
         UI_FOOTER: str(data.get(UI_FOOTER) or "").strip(),
+        UI_PAGE_BG: str(data.get(UI_PAGE_BG) or "").strip(),
+        UI_CARD_SIZE: card_size,
+        UI_CARD_STYLE: card_style,
+        UI_CARD_RADIUS: _clamp_int(data.get(UI_CARD_RADIUS), 20, 0, 32),
+        UI_SHOW_IDS: bool(data.get(UI_SHOW_IDS, True)),
     }
     return ui
 

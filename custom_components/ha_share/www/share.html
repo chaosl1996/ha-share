@@ -49,11 +49,11 @@ body{background-color:var(--page-bg);
 #cards{display:flex;flex-direction:column;gap:12px}
 .empty-note{text-align:center;color:var(--muted);font-size:13px;padding:44px 0}
 
-.card{background:var(--card-bg);border:1px solid var(--line);border-radius:20px;
-  padding:15px 17px;box-shadow:var(--shadow);
+.card{background:var(--card-bg);border:1px solid var(--line);border-radius:var(--radius,20px);
+  padding:var(--card-pad,15px 17px);box-shadow:var(--shadow);
   transition:transform .18s ease,box-shadow .18s ease}
 .card-head{display:flex;align-items:center;gap:12px}
-.card-icon{font-size:21px;line-height:1;flex:none;width:46px;height:46px;
+.card-icon{font-size:21px;line-height:1;flex:none;width:var(--icon-box,46px);height:var(--icon-box,46px);
   display:flex;align-items:center;justify-content:center;border-radius:15px;overflow:hidden;
   background:var(--chip-bg);border:1px solid var(--line)}
 @supports (background:color-mix(in srgb,red 10%,transparent)){
@@ -61,7 +61,7 @@ body{background-color:var(--page-bg);
     border-color:color-mix(in srgb, var(--accent) 16%, transparent)}
 }
 .card-title{flex:1;min-width:0}
-.card-name{font-weight:650;font-size:15.5px;letter-spacing:-.01em;overflow:hidden;
+.card-name{font-weight:650;font-size:var(--card-name-size,15.5px);letter-spacing:-.01em;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
 .card-sub{margin-top:2px;font-size:11px;color:var(--muted);opacity:.9;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
@@ -221,6 +221,17 @@ body.layout-compact .card:has(.state-line){grid-column:1/-1}
 @media (max-width:360px){
   body.layout-compact #cards{grid-template-columns:1fr}
 }
+
+/* ================= 卡片尺寸 / 风格 / 实体 ID 开关 ================= */
+body.size-s{--card-pad:11px 13px;--icon-box:38px;--card-name-size:13.5px}
+body.size-m{--card-pad:15px 17px;--icon-box:46px;--card-name-size:15.5px}
+body.size-l{--card-pad:20px 22px;--icon-box:54px;--card-name-size:17px}
+body.hide-ids .card-sub{display:none}
+body.style-outline .card{background:transparent;box-shadow:none;
+  border-color:color-mix(in srgb, var(--text) 14%, transparent)}
+body.style-glass .card{
+  background:color-mix(in srgb, var(--card-bg) 68%, transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 
 /* ================= 响应式 / 输入体验增强 ================= */
 :where(button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -750,6 +761,14 @@ body{-webkit-tap-highlight-color:transparent}
     document.body.classList.toggle("theme-light", ui.theme !== "dark");
     document.body.classList.toggle("layout-compact", ui.layout === "compact");
     const style = document.body.style;
+    // 卡片尺寸 / 风格 / 是否显示实体 ID
+    document.body.classList.toggle("hide-ids", ui.show_ids === false);
+    document.body.classList.toggle("style-outline", ui.card_style === "outline");
+    document.body.classList.toggle("style-glass", ui.card_style === "glass");
+    document.body.classList.remove("size-s", "size-m", "size-l");
+    document.body.classList.add("size-" + (ui.card_size || "m"));
+    if (ui.card_radius != null) style.setProperty("--radius", Number(ui.card_radius) + "px");
+    if (ui.page_bg) style.setProperty("--page-bg", ui.page_bg);
     if (ui.card_bg) style.setProperty("--card-bg", ui.card_bg);
     if (ui.text_color) style.setProperty("--text", ui.text_color);
     if (ui.accent) {

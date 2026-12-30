@@ -200,7 +200,8 @@ class HaSharePanel extends LitElement {
       start: "", end: "", poll: "",
       entities: [],
       hasPassword: false, newPassword: "", clearPassword: false,
-      ui: { theme: "light", layout: "cards", card_bg: "", text_color: "", accent: "", title: "", footer: "" },
+      ui: { theme: "light", layout: "cards", show_ids: true, card_size: "m", card_radius: 20,
+        card_style: "solid", page_bg: "", card_bg: "", text_color: "", accent: "", title: "", footer: "" },
     };
   }
 
@@ -229,6 +230,11 @@ class HaSharePanel extends LitElement {
       ui: {
         theme: (share.ui && share.ui.theme) || "light",
         layout: (share.ui && share.ui.layout) || "cards",
+        show_ids: share.ui ? share.ui.show_ids !== false : true,
+        card_size: (share.ui && share.ui.card_size) || "m",
+        card_radius: share.ui && share.ui.card_radius != null ? share.ui.card_radius : 20,
+        card_style: (share.ui && share.ui.card_style) || "solid",
+        page_bg: (share.ui && share.ui.page_bg) || "",
         card_bg: (share.ui && share.ui.card_bg) || "",
         text_color: (share.ui && share.ui.text_color) || "",
         accent: (share.ui && share.ui.accent) || "",
@@ -538,6 +544,8 @@ class HaSharePanel extends LitElement {
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
     .color-row { display: flex; align-items: center; gap: 10px; }
     .color-row .mono { flex: 1; }
+    .notify-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow: auto;
+      border: 1px dashed var(--hs-line); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
 
     /* ---------- 状态徽标 ---------- */
     .st { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px;
@@ -1004,6 +1012,40 @@ class HaSharePanel extends LitElement {
         <div class="hint">紧凑模式下，只有开关/状态类卡片会并排显示，带控件或长状态的卡片仍占满一行。</div>
         <div class="grid2">
           <div>
+            <label class="f">卡片尺寸</label>
+            <select .value=${d.ui.card_size || "m"} @change=${(e) => { d.ui.card_size = e.target.value; this.requestUpdate(); }}>
+              <option value="s">小 · 信息紧凑</option>
+              <option value="m">中 · 默认</option>
+              <option value="l">大 · 易点按</option>
+            </select>
+          </div>
+          <div>
+            <label class="f">卡片风格</label>
+            <select .value=${d.ui.card_style || "solid"} @change=${(e) => { d.ui.card_style = e.target.value; this.requestUpdate(); }}>
+              <option value="solid">实心卡片</option>
+              <option value="outline">描边卡片</option>
+              <option value="glass">毛玻璃</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="f">卡片圆角（0-32 px）</label>
+            <input type="number" min="0" max="32" .value=${d.ui.card_radius != null ? d.ui.card_radius : 20}
+              @input=${(e) => { d.ui.card_radius = parseInt(e.target.value, 10) || 0; }} />
+          </div>
+          <div>
+            <label class="f">页面背景色</label>
+            ${this._renderColor(d.ui, "page_bg")}
+          </div>
+        </div>
+        <label class="attr-cfg-row" style="margin-top:6px">
+          <input type="checkbox" class="cb" .checked=${d.ui.show_ids !== false}
+            @change=${(e) => { d.ui.show_ids = e.target.checked; }} />
+          <span>在卡片副标题显示实体 ID（如 button.tan_ke_300_xxx）</span>
+        </label>
+        <div class="grid2">
+          <div>
             <label class="f">卡片背景色</label>
             ${this._renderColor(d.ui, "card_bg")}
           </div>
@@ -1076,14 +1118,30 @@ class HaSharePanel extends LitElement {
               @input=${(e) => { d.lockout_minutes = parseInt(e.target.value, 10) || 10; }} />
           </div>
         </div>
-        <label class="f">操作通知（访客每次控制成功后推送到手机；留空关闭）</label>
-        <input type="text" list="hs-notify-services" placeholder="notify.mobile_app_xxx"
-          .value=${d.notify_service || ""}
-          @input=${(e) => { d.notify_service = e.target.value; }} />
-        <datalist id="hs-notify-services">
-          ${this._notifyOptions().map((n) => html`<option value=${n}></option>`)}
-        </datalist>
-        <div class="hint">下拉里是当前可用的 notify 服务（HA 的移动应用一般在 notify.mobile_app_ 前缀下）。</div>
+        <label class="f">操作通知（可多选；访客每次控制成功后推送到所选设备）</label>
+        ${(() => {
+          const chosen = String(d.notify_service || "").split(",").map((s) => s.trim()).filter(Boolean);
+          const opts = this._notifyOptions();
+          return html`
+            <div class="notify-list">
+              ${opts.length ? opts.map((n) => html`
+                <label class="attr-cfg-row">
+                  <input type="checkbox" class="cb" .checked=${chosen.includes(n)}
+                    @change=${(e) => {
+                      const set = new Set(String(d.notify_service || "").split(",")
+                        .map((s) => s.trim()).filter(Boolean));
+                      if (e.target.checked) set.add(n); else set.delete(n);
+                      d.notify_service = [...set].join(",");
+                      this.requestUpdate();
+                    }} />
+                  <span class="mono">${n}</span>
+                </label>`) : html`<div class="hint">没有检测到 notify 服务，请先在 HA 中配置「移动应用」集成。</div>`}
+            </div>
+            <input type="text" placeholder="也可手动填写，多个用英文逗号分隔"
+              .value=${d.notify_service || ""}
+              @input=${(e) => { d.notify_service = e.target.value; }} />
+            <div class="hint">手机推送依赖 HA 的「移动应用」集成；勾选多个时每台设备都会收到。</div>`;
+        })()}
         <div class="row" style="justify-content:flex-end;margin-top:14px">
           <button class="btn primary" ?disabled=${this._busy} @click=${() => this._saveSettings()}>
             ${this._busy ? "保存中…" : "保存设置"}

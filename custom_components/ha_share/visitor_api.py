@@ -176,8 +176,9 @@ async def _async_notify_control(
     The service is configured in the integration settings (for example
     ``notify.mobile_app_pixel``); an empty value disables notifications.
     """
-    service_name = str(storage.settings.get(CONF_NOTIFY_SERVICE) or "").strip()
-    if not service_name:
+    raw = str(storage.settings.get(CONF_NOTIFY_SERVICE) or "")
+    services = [s.strip() for s in raw.split(",") if s.strip()]
+    if not services:
         return
     state = hass.states.get(entity_id)
     name = entity_id
@@ -186,18 +187,19 @@ async def _async_notify_control(
     share_name = share.get(FIELD_NAME) or "分享"
     title = "HA Share · 控制提醒"
     message = f"{share_name}：{name} 执行了 {action}"
-    try:
-        if "." in service_name:
-            notify_domain, notify_service = service_name.split(".", 1)
-        else:
-            notify_domain, notify_service = "notify", service_name
-        await hass.services.async_call(
-            notify_domain, notify_service,
-            {"title": title, "message": message},
-            blocking=False,
-        )
-    except Exception as err:  # noqa: BLE001 - notification must never break control
-        LOGGER.warning("ha_share notify failed (%s): %s", service_name, err)
+    for service_name in services:
+        try:
+            if "." in service_name:
+                notify_domain, notify_service = service_name.split(".", 1)
+            else:
+                notify_domain, notify_service = "notify", service_name
+            await hass.services.async_call(
+                notify_domain, notify_service,
+                {"title": title, "message": message},
+                blocking=False,
+            )
+        except Exception as err:  # noqa: BLE001 - notification must never break control
+            LOGGER.warning("ha_share notify failed (%s): %s", service_name, err)
 
 
 def _entity_view(hass: HomeAssistant, entity: dict, actions: list[str] | None = None) -> dict:

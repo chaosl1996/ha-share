@@ -90,6 +90,11 @@ UI_ACCENT = "accent"
 UI_TITLE = "title"
 UI_FOOTER = "footer"
 UI_LAYOUT = "layout"
+UI_SHOW_IDS = "show_ids"
+UI_CARD_SIZE = "card_size"
+UI_CARD_RADIUS = "card_radius"
+UI_CARD_STYLE = "card_style"
+UI_PAGE_BG = "page_bg"
 
 DEFAULT_UI = {
     UI_THEME: "light",
@@ -99,6 +104,11 @@ DEFAULT_UI = {
     UI_TITLE: "",
     UI_FOOTER: "",
     UI_LAYOUT: "cards",
+    UI_SHOW_IDS: True,
+    UI_CARD_SIZE: "m",
+    UI_CARD_RADIUS: 20,
+    UI_CARD_STYLE: "solid",
+    UI_PAGE_BG: "",
 }
 
 # ---------------------------------------------------------------------------
