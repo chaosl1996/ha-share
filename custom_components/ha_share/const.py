@@ -6,7 +6,7 @@ import logging
 DOMAIN = "ha_share"
 LOGGER = logging.getLogger(__package__)
 
-VERSION = "1.0.5"
+VERSION = "1.2.0"
 
 # ---------------------------------------------------------------------------
 # Panel
